@@ -32,12 +32,8 @@ class NavigationTests(unittest.TestCase):
             self.assertIn("/references/python-api/models", body)
 
 
-def sdk_accessors(
-    excluded: bool = False,
-) -> dict[str, tuple[str | None, str, str | None]]:
-    """The SDK's model accessors; those of curation-excluded models only when `excluded`."""
+def sdk_accessors() -> dict[str, tuple[str | None, str, str | None]]:
     import ast
-    import fnmatch
     from importlib.metadata import distribution
 
     path = distribution("openprotein-python").locate_file(
@@ -83,16 +79,7 @@ def sdk_accessors(
             assert isinstance(returned, ast.Attribute)
             model_id, family, _ = result[returned.attr]
             result[node.name] = (model_id, family, returned.attr)
-    if excluded:
-        return result
-    patterns = json.loads(
-        (ROOT / "scripts/pyapi/models-catalogue.json").read_text()
-    )["excludedIds"]
-    return {
-        name: row
-        for name, row in result.items()
-        if row[0] is None or not any(fnmatch.fnmatchcase(row[0], p) for p in patterns)
-    }
+    return result
 
 
 def overview_rows(text: str) -> dict[str, tuple[str | None, str, str | None]]:

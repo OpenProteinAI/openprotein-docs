@@ -477,7 +477,7 @@
    "source": {
     "file": "openprotein/data/assaydataset.py",
     "line": 33,
-    "end": 311
+    "end": 341
    },
    "members": [
     {
@@ -819,13 +819,13 @@
     {
      "name": "get_first",
      "kind": "method",
-     "doc": "Get head slice of assay data.\n\nReturns\n-------\npd.DataFrame\n    Dataframe containing the slice of assay data.",
+     "doc": "Get head slice of assay data.\n\nReturns\n-------\npd.DataFrame\n    Dataframe containing the slice of assay data.\n\nRaises\n------\nJobOutputsNotReady\n    If the assay isn't ready yet.\nJobFailedException\n    If the job that makes the assay failed or was canceled.",
      "inherited_from": null,
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/data/assaydataset.py",
-      "line": 239,
-      "end": 256
+      "line": 253,
+      "end": 278
      },
      "signature": "()",
      "returns": "pd.DataFrame",
@@ -853,19 +853,46 @@
          "text": "Dataframe containing the slice of assay data."
         }
        ]
+      },
+      {
+       "kind": "raises",
+       "items": [
+        {
+         "name": null,
+         "type": "JobOutputsNotReady",
+         "type_parts": [
+          {
+           "text": "JobOutputsNotReady"
+          }
+         ],
+         "default": null,
+         "text": "If the assay isn't ready yet."
+        },
+        {
+         "name": null,
+         "type": "JobFailedException",
+         "type_parts": [
+          {
+           "text": "JobFailedException"
+          }
+         ],
+         "default": null,
+         "text": "If the job that makes the assay failed or was canceled."
+        }
+       ]
       }
      ]
     },
     {
      "name": "get_slice",
      "kind": "method",
-     "doc": "Get a slice of assay data.\n\nParameters\n----------\nstart : int\n    Start index of the slice.\nend : int\n    End index of the slice.\ninclude_metadata : bool, optional\n    Append the metadata columns after the measurements, by default False.\n\nReturns\n-------\npd.DataFrame\n    Dataframe containing the slice of assay data.",
+     "doc": "Get a slice of assay data.\n\nParameters\n----------\nstart : int\n    Start index of the slice.\nend : int\n    End index of the slice.\ninclude_metadata : bool, optional\n    Append the metadata columns after the measurements, by default False.\n\nReturns\n-------\npd.DataFrame\n    Dataframe containing the slice of assay data.\n\nRaises\n------\nJobOutputsNotReady\n    If the assay isn't ready yet.\nJobFailedException\n    If the job that makes the assay failed or was canceled.",
      "inherited_from": null,
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/data/assaydataset.py",
-      "line": 258,
-      "end": 311
+      "line": 280,
+      "end": 341
      },
      "signature": "(start, end, include_metadata=False)",
      "returns": "pd.DataFrame",
@@ -929,6 +956,33 @@
           }
          ],
          "text": "Dataframe containing the slice of assay data."
+        }
+       ]
+      },
+      {
+       "kind": "raises",
+       "items": [
+        {
+         "name": null,
+         "type": "JobOutputsNotReady",
+         "type_parts": [
+          {
+           "text": "JobOutputsNotReady"
+          }
+         ],
+         "default": null,
+         "text": "If the assay isn't ready yet."
+        },
+        {
+         "name": null,
+         "type": "JobFailedException",
+         "type_parts": [
+          {
+           "text": "JobFailedException"
+          }
+         ],
+         "default": null,
+         "text": "If the job that makes the assay failed or was canceled."
         }
        ]
       }
@@ -3479,12 +3533,12 @@
  ],
  "sdk": {
   "package": "openprotein-python",
-  "version": "0.18.2"
+  "version": "0.20.0"
  },
  "source": {
   "repository": "https://github.com/OpenProteinAI/openprotein-python",
-  "ref": "8a1da23492b02037001b1636807185dc72951c8f",
-  "tag": "v0.18.2"
+  "ref": "a2d2b483d039da0e0a1f3f88612c861c45db28c0",
+  "tag": "v0.20.0"
  },
  "generator": "scripts/pyapi + griffe 2.2.0"
 }

@@ -468,8 +468,8 @@
    "module": "openprotein.embeddings.poet2",
    "source": {
     "file": "openprotein/embeddings/poet2.py",
-    "line": 42,
-    "end": 600
+    "line": 43,
+    "end": 623
    },
    "members": [
     {
@@ -480,8 +480,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet2.py",
-      "line": 70,
-      "end": 122
+      "line": 71,
+      "end": 123
      },
      "signature": "(sequences, reduction=ReductionType.MEAN, prompt=None, query=None, use_query_structure_in_decoder=True, decoder_type=None, **kwargs)",
      "returns": "EmbeddingsResultFuture",
@@ -639,8 +639,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet2.py",
-      "line": 124,
-      "end": 172
+      "line": 125,
+      "end": 173
      },
      "signature": "(sequences, prompt=None, query=None, use_query_structure_in_decoder=True, decoder_type=None, **kwargs)",
      "returns": "EmbeddingsResultFuture",
@@ -782,8 +782,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet2.py",
-      "line": 174,
-      "end": 217
+      "line": 175,
+      "end": 218
      },
      "signature": "(sequences, prompt=None, query=None, use_query_structure_in_decoder=True, decoder_type=None, **kwargs)",
      "returns": "EmbeddingsScoreFuture",
@@ -925,8 +925,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet2.py",
-      "line": 219,
-      "end": 275
+      "line": 220,
+      "end": 276
      },
      "signature": "(sequence, prompt=None, query=None, use_query_structure_in_decoder=True, decoder_type=None, insert=None, delete=None, **kwargs)",
      "returns": "EmbeddingsScoreFuture",
@@ -1106,8 +1106,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet2.py",
-      "line": 277,
-      "end": 320
+      "line": 278,
+      "end": 321
      },
      "signature": "(sequence, prompt=None, query=None, use_query_structure_in_decoder=True, decoder_type=None, **kwargs)",
      "returns": "EmbeddingsScoreSingleSiteFuture",
@@ -1244,15 +1244,15 @@
     {
      "name": "generate",
      "kind": "method",
-     "doc": "Generate protein sequences conditioned on a prompt.\n\nParameters\n----------\nprompt : str or Prompt or None, optional\n    Prompt from an align workflow to condition PoET model.\nquery : str or bytes or Protein or Complex or Query or list of these or None, optional\n    Query to use with prompt.\nuse_query_structure_in_decoder : bool, optional\n    Whether to use query structure in decoder. Default is True.\nnum_samples : int, optional\n    The number of samples to generate. Default is 100.\ntemperature : float, optional\n    The temperature for sampling. Higher values produce more random outputs. Default is 1.0.\ntopk : float or None, optional\n    The number of top-k residues to consider during sampling. Default is None.\ntopp : float or None, optional\n    The cumulative probability threshold for top-p sampling. Default is None.\nmax_length : int, optional\n    The maximum length of generated proteins. Default is 1000.\nseed : int or None, optional\n    Seed for random number generation. Default is None.\nensemble_weights : Sequence of float or None, optional\n    Weights for combining likelihoods from multiple prompts in the ensemble.\n    The length of this sequence must match the number of prompts.\n    All weights must be finite. If ensemble_method is \"arithmetic\", then weights\n    must also be non-negative, and have a non-zero sum.\nensemble_method : {'arithmetic', 'geometric'} or None, optional\n    Method used to combine likelihoods from multiple prompts in the ensemble.\n    If \"arithmetic\", the weighted mean is used; if \"geometric\", the weighted\n    geometric mean is used. If None (default), the method defaults to\n    \"arithmetic\", but this behavior may change in the future.\n**kwargs\n    Additional keyword arguments.\n\nReturns\n-------\nEmbeddingsGenerateFuture\n    A future object representing the status and information about the generation job.",
+     "doc": "Generate protein sequences conditioned on a prompt.\n\n.. deprecated:: 0.19.0\n    ``topk=`` and ``topp=`` are removed in 0.20.0; pass ``top_k`` and\n    ``top_p``.\n\nParameters\n----------\nprompt : str or Prompt or None, optional\n    Prompt from an align workflow to condition PoET model.\nquery : str or bytes or Protein or Complex or Query or list of these or None, optional\n    Query to use with prompt.\nuse_query_structure_in_decoder : bool, optional\n    Whether to use query structure in decoder. Default is True.\nnum_samples : int, optional\n    The number of samples to generate. Default is 100.\ntemperature : float, optional\n    The temperature for sampling. Higher values produce more random outputs. Default is 1.0.\ntop_k : float or None, optional\n    The number of top-k residues to consider during sampling. Default is None.\ntop_p : float or None, optional\n    The cumulative probability threshold for top-p sampling. Default is None.\nmax_length : int, optional\n    The maximum length of generated proteins. Default is 1000.\nseed : int or None, optional\n    Seed for random number generation. Default is None.\nensemble_weights : Sequence of float or None, optional\n    Weights for combining likelihoods from multiple prompts in the ensemble.\n    The length of this sequence must match the number of prompts.\n    All weights must be finite. If ensemble_method is \"arithmetic\", then weights\n    must also be non-negative, and have a non-zero sum.\nensemble_method : {'arithmetic', 'geometric'} or None, optional\n    Method used to combine likelihoods from multiple prompts in the ensemble.\n    If \"arithmetic\", the weighted mean is used; if \"geometric\", the weighted\n    geometric mean is used. If None (default), the method defaults to\n    \"arithmetic\", but this behavior may change in the future.\n**kwargs\n    Additional keyword arguments.\n\nReturns\n-------\nEmbeddingsGenerateFuture\n    A future object representing the status and information about the generation job.",
      "inherited_from": null,
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet2.py",
-      "line": 322,
-      "end": 421
+      "line": 323,
+      "end": 444
      },
-     "signature": "(prompt, query=None, design=None, use_query_structure_in_decoder=True, num_samples=100, temperature=1.0, topk=None, topp=None, max_length=1000, seed=None, ensemble_weights=None, ensemble_method=None, **kwargs)",
+     "signature": "(prompt, query=None, design=None, use_query_structure_in_decoder=True, num_samples=100, temperature=1.0, top_k=None, top_p=None, max_length=1000, seed=None, ensemble_weights=None, ensemble_method=None, **kwargs)",
      "returns": "EmbeddingsGenerateFuture",
      "returns_parts": [
       {
@@ -1264,7 +1264,7 @@
      "parsed": [
       {
        "kind": "text",
-       "text": "Generate protein sequences conditioned on a prompt."
+       "text": "Generate protein sequences conditioned on a prompt.\n\n.. deprecated:: 0.19.0\n    ``topk=`` and ``topp=`` are removed in 0.20.0; pass ``top_k`` and\n    ``top_p``."
       },
       {
        "kind": "parameters",
@@ -1333,7 +1333,7 @@
          "text": "The temperature for sampling. Higher values produce more random outputs. Default is 1.0."
         },
         {
-         "name": "topk",
+         "name": "top_k",
          "type": "float or None",
          "type_parts": [
           {
@@ -1344,7 +1344,7 @@
          "text": "The number of top-k residues to consider during sampling. Default is None."
         },
         {
-         "name": "topp",
+         "name": "top_p",
          "type": "float or None",
          "type_parts": [
           {
@@ -1454,8 +1454,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet2.py",
-      "line": 423,
-      "end": 480
+      "line": 446,
+      "end": 503
      },
      "signature": "(sequences=None, assay=None, n_components=1024, reduction=None, prompt=None, query=None, use_query_structure_in_decoder=True, decoder_type=None, **kwargs)",
      "returns": "SVDModel",
@@ -1640,8 +1640,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet2.py",
-      "line": 482,
-      "end": 539
+      "line": 505,
+      "end": 562
      },
      "signature": "(sequences=None, assay=None, n_components=2, reduction=ReductionType.MEAN, prompt=None, query=None, use_query_structure_in_decoder=True, decoder_type=None, **kwargs)",
      "returns": "UMAPModel",
@@ -1826,8 +1826,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet2.py",
-      "line": 541,
-      "end": 600
+      "line": 564,
+      "end": 623
      },
      "signature": "(assay, properties, prompt=None, query=None, use_query_structure_in_decoder=True, decoder_type=None, kernel='rbf', period=None, alpha=None, **kwargs)",
      "returns": "PredictorModel",
@@ -2201,8 +2201,8 @@
    "module": "openprotein.embeddings.poet",
    "source": {
     "file": "openprotein/embeddings/poet.py",
-    "line": 29,
-    "end": 485
+    "line": 30,
+    "end": 508
    },
    "members": [
     {
@@ -2213,8 +2213,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet.py",
-      "line": 57,
-      "end": 98
+      "line": 58,
+      "end": 99
      },
      "signature": "(sequences, reduction=ReductionType.MEAN, prompt=None, **kwargs)",
      "returns": "EmbeddingsResultFuture",
@@ -2315,8 +2315,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet.py",
-      "line": 100,
-      "end": 133
+      "line": 101,
+      "end": 134
      },
      "signature": "(sequences, prompt=None, **kwargs)",
      "returns": "EmbeddingsResultFuture",
@@ -2401,8 +2401,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet.py",
-      "line": 148,
-      "end": 184
+      "line": 149,
+      "end": 185
      },
      "signature": "(sequences, prompt=None, **kwargs)",
      "returns": "EmbeddingsScoreFuture",
@@ -2487,8 +2487,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet.py",
-      "line": 186,
-      "end": 237
+      "line": 187,
+      "end": 238
      },
      "signature": "(sequence, prompt=None, insert=None, delete=None, **kwargs)",
      "returns": "EmbeddingsScoreFuture",
@@ -2611,8 +2611,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet.py",
-      "line": 239,
-      "end": 275
+      "line": 240,
+      "end": 276
      },
      "signature": "(sequence, prompt=None, **kwargs)",
      "returns": "EmbeddingsScoreSingleSiteFuture",
@@ -2692,15 +2692,15 @@
     {
      "name": "generate",
      "kind": "method",
-     "doc": "Generate protein sequences conditioned on a prompt.\n\nParameters\n----------\nprompt : str or Prompt\n    Prompt from an align workflow to condition the PoET model.\nnum_samples : int, optional\n    Number of samples to generate. Default is 100.\ntemperature : float, optional\n    Temperature for sampling. Higher values produce more random outputs. Default is 1.0.\ntopk : float or None, optional\n    Number of top-k residues to consider during sampling. Default is None.\ntopp : float or None, optional\n    Cumulative probability threshold for top-p sampling. Default is None.\nmax_length : int, optional\n    Maximum length of generated proteins. Default is 1000.\nseed : int or None, optional\n    Seed for random number generation. Default is None.\n**kwargs\n    Additional keyword arguments.\n\nReturns\n-------\nEmbeddingsGenerateFuture\n    Future object representing the status and information about the generation job.",
+     "doc": "Generate protein sequences conditioned on a prompt.\n\n.. deprecated:: 0.19.0\n    ``topk=`` and ``topp=`` are removed in 0.20.0; pass ``top_k`` and\n    ``top_p``.\n\nParameters\n----------\nprompt : str or Prompt\n    Prompt from an align workflow to condition the PoET model.\nnum_samples : int, optional\n    Number of samples to generate. Default is 100.\ntemperature : float, optional\n    Temperature for sampling. Higher values produce more random outputs. Default is 1.0.\ntop_k : float or None, optional\n    Number of top-k residues to consider during sampling. Default is None.\ntop_p : float or None, optional\n    Cumulative probability threshold for top-p sampling. Default is None.\nmax_length : int, optional\n    Maximum length of generated proteins. Default is 1000.\nseed : int or None, optional\n    Seed for random number generation. Default is None.\n**kwargs\n    Additional keyword arguments.\n\nReturns\n-------\nEmbeddingsGenerateFuture\n    Future object representing the status and information about the generation job.",
      "inherited_from": null,
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet.py",
-      "line": 277,
-      "end": 333
+      "line": 278,
+      "end": 356
      },
-     "signature": "(prompt, num_samples=100, temperature=1.0, topk=None, topp=None, max_length=1000, seed=None, **kwargs)",
+     "signature": "(prompt, num_samples=100, temperature=1.0, top_k=None, top_p=None, max_length=1000, seed=None, **kwargs)",
      "returns": "EmbeddingsGenerateFuture",
      "returns_parts": [
       {
@@ -2712,7 +2712,7 @@
      "parsed": [
       {
        "kind": "text",
-       "text": "Generate protein sequences conditioned on a prompt."
+       "text": "Generate protein sequences conditioned on a prompt.\n\n.. deprecated:: 0.19.0\n    ``topk=`` and ``topp=`` are removed in 0.20.0; pass ``top_k`` and\n    ``top_p``."
       },
       {
        "kind": "parameters",
@@ -2756,7 +2756,7 @@
          "text": "Temperature for sampling. Higher values produce more random outputs. Default is 1.0."
         },
         {
-         "name": "topk",
+         "name": "top_k",
          "type": "float or None",
          "type_parts": [
           {
@@ -2767,7 +2767,7 @@
          "text": "Number of top-k residues to consider during sampling. Default is None."
         },
         {
-         "name": "topp",
+         "name": "top_p",
          "type": "float or None",
          "type_parts": [
           {
@@ -2835,8 +2835,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet.py",
-      "line": 335,
-      "end": 381
+      "line": 358,
+      "end": 404
      },
      "signature": "(sequences=None, assay=None, n_components=1024, reduction=None, prompt=None, **kwargs)",
      "returns": "SVDModel",
@@ -2964,8 +2964,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet.py",
-      "line": 383,
-      "end": 429
+      "line": 406,
+      "end": 452
      },
      "signature": "(sequences=None, assay=None, n_components=2, reduction=ReductionType.MEAN, prompt=None, **kwargs)",
      "returns": "UMAPModel",
@@ -3093,8 +3093,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/embeddings/poet.py",
-      "line": 431,
-      "end": 485
+      "line": 454,
+      "end": 508
      },
      "signature": "(assay, properties, reduction, name=None, description=None, prompt=None, kernel='rbf', period=None, alpha=None, **kwargs)",
      "returns": "PredictorModel",
@@ -7065,8 +7065,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 300,
-      "end": 309
+      "line": 301,
+      "end": 310
      },
      "annotation": "dict[str, Any]",
      "annotation_parts": [
@@ -7093,8 +7093,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 492,
-      "end": 501
+      "line": 499,
+      "end": 508
      },
      "signature": "()",
      "returns": "bool",
@@ -7136,8 +7136,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 280,
-      "end": 282
+      "line": 281,
+      "end": 283
      },
      "annotation": "datetime",
      "annotation_parts": [
@@ -7164,8 +7164,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 270,
-      "end": 272
+      "line": 271,
+      "end": 273
      },
      "annotation": "str | None",
      "annotation_parts": [
@@ -7192,8 +7192,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 481,
-      "end": 490
+      "line": 488,
+      "end": 497
      },
      "signature": "()",
      "returns": "bool",
@@ -7235,8 +7235,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 290,
-      "end": 292
+      "line": 291,
+      "end": 293
      },
      "annotation": "datetime | None",
      "annotation_parts": [
@@ -7263,8 +7263,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 597,
-      "end": 607
+      "line": 604,
+      "end": 614
      },
      "signature": "(verbose=False, **kwargs)",
      "returns": "list[V]",
@@ -7329,8 +7329,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 253,
-      "end": 255
+      "line": 254,
+      "end": 256
      },
      "annotation": "str",
      "annotation_parts": [
@@ -7357,8 +7357,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 260,
-      "end": 262
+      "line": 261,
+      "end": 263
      },
      "annotation": "str",
      "annotation_parts": [
@@ -7385,8 +7385,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 265,
-      "end": 267
+      "line": 266,
+      "end": 268
      },
      "annotation": "str | None",
      "annotation_parts": [
@@ -7413,8 +7413,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 295,
-      "end": 297
+      "line": 296,
+      "end": 298
      },
      "annotation": "int",
      "annotation_parts": [
@@ -7441,8 +7441,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 551,
-      "end": 554
+      "line": 558,
+      "end": 561
      },
      "signature": "()",
      "returns": null,
@@ -7465,8 +7465,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 556,
-      "end": 574
+      "line": 563,
+      "end": 581
      },
      "signature": "(name=None, description=None)",
      "returns": null,
@@ -7518,8 +7518,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 285,
-      "end": 287
+      "line": 286,
+      "end": 288
      },
      "annotation": "datetime | None",
      "annotation_parts": [
@@ -7546,8 +7546,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 275,
-      "end": 277
+      "line": 276,
+      "end": 278
      },
      "annotation": "JobStatus",
      "annotation_parts": [
@@ -7576,8 +7576,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 957,
-      "end": 968
+      "line": 964,
+      "end": 975
      },
      "signature": "(**kwargs)",
      "returns": "Iterator[tuple[K, V]]",
@@ -7619,8 +7619,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 970,
-      "end": 977
+      "line": 977,
+      "end": 984
      },
      "signature": "(interval=5, timeout=None, verbose=False, **kwargs)",
      "returns": "list[tuple[K, V]]",
@@ -7743,8 +7743,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 694,
-      "end": 728
+      "line": 701,
+      "end": 735
      },
      "signature": "(interval=5, timeout=None, verbose=False)",
      "returns": "bool",
@@ -7954,8 +7954,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 300,
-      "end": 309
+      "line": 301,
+      "end": 310
      },
      "annotation": "dict[str, Any]",
      "annotation_parts": [
@@ -7982,8 +7982,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 492,
-      "end": 501
+      "line": 499,
+      "end": 508
      },
      "signature": "()",
      "returns": "bool",
@@ -8025,8 +8025,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 280,
-      "end": 282
+      "line": 281,
+      "end": 283
      },
      "annotation": "datetime",
      "annotation_parts": [
@@ -8053,8 +8053,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 270,
-      "end": 272
+      "line": 271,
+      "end": 273
      },
      "annotation": "str | None",
      "annotation_parts": [
@@ -8081,8 +8081,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 481,
-      "end": 490
+      "line": 488,
+      "end": 497
      },
      "signature": "()",
      "returns": "bool",
@@ -8124,8 +8124,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 290,
-      "end": 292
+      "line": 291,
+      "end": 293
      },
      "annotation": "datetime | None",
      "annotation_parts": [
@@ -8152,8 +8152,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 597,
-      "end": 607
+      "line": 604,
+      "end": 614
      },
      "signature": "(verbose=False, **kwargs)",
      "returns": "list[V]",
@@ -8218,8 +8218,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 253,
-      "end": 255
+      "line": 254,
+      "end": 256
      },
      "annotation": "str",
      "annotation_parts": [
@@ -8246,8 +8246,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 253,
-      "end": 255
+      "line": 254,
+      "end": 256
      },
      "annotation": "str",
      "annotation_parts": [
@@ -8274,8 +8274,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 260,
-      "end": 262
+      "line": 261,
+      "end": 263
      },
      "annotation": "str",
      "annotation_parts": [
@@ -8302,8 +8302,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 265,
-      "end": 267
+      "line": 266,
+      "end": 268
      },
      "annotation": "str | None",
      "annotation_parts": [
@@ -8330,8 +8330,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 295,
-      "end": 297
+      "line": 296,
+      "end": 298
      },
      "annotation": "int",
      "annotation_parts": [
@@ -8358,8 +8358,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 551,
-      "end": 554
+      "line": 558,
+      "end": 561
      },
      "signature": "()",
      "returns": null,
@@ -8382,8 +8382,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 556,
-      "end": 574
+      "line": 563,
+      "end": 581
      },
      "signature": "(name=None, description=None)",
      "returns": null,
@@ -8435,8 +8435,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 285,
-      "end": 287
+      "line": 286,
+      "end": 288
      },
      "annotation": "datetime | None",
      "annotation_parts": [
@@ -8463,8 +8463,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 275,
-      "end": 277
+      "line": 276,
+      "end": 278
      },
      "annotation": "JobStatus",
      "annotation_parts": [
@@ -8493,8 +8493,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 854,
-      "end": 861
+      "line": 861,
+      "end": 868
      },
      "signature": "(interval=5, timeout=None, verbose=False, **kwargs)",
      "returns": "list[V]",
@@ -8617,8 +8617,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 694,
-      "end": 728
+      "line": 701,
+      "end": 735
      },
      "signature": "(interval=5, timeout=None, verbose=False)",
      "returns": "bool",
@@ -8828,8 +8828,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 300,
-      "end": 309
+      "line": 301,
+      "end": 310
      },
      "annotation": "dict[str, Any]",
      "annotation_parts": [
@@ -8856,8 +8856,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 492,
-      "end": 501
+      "line": 499,
+      "end": 508
      },
      "signature": "()",
      "returns": "bool",
@@ -8899,8 +8899,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 280,
-      "end": 282
+      "line": 281,
+      "end": 283
      },
      "annotation": "datetime",
      "annotation_parts": [
@@ -8927,8 +8927,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 270,
-      "end": 272
+      "line": 271,
+      "end": 273
      },
      "annotation": "str | None",
      "annotation_parts": [
@@ -8955,8 +8955,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 481,
-      "end": 490
+      "line": 488,
+      "end": 497
      },
      "signature": "()",
      "returns": "bool",
@@ -8998,8 +8998,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 290,
-      "end": 292
+      "line": 291,
+      "end": 293
      },
      "annotation": "datetime | None",
      "annotation_parts": [
@@ -9026,8 +9026,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 597,
-      "end": 607
+      "line": 604,
+      "end": 614
      },
      "signature": "(verbose=False, **kwargs)",
      "returns": "list[V]",
@@ -9092,8 +9092,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 253,
-      "end": 255
+      "line": 254,
+      "end": 256
      },
      "annotation": "str",
      "annotation_parts": [
@@ -9120,8 +9120,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 253,
-      "end": 255
+      "line": 254,
+      "end": 256
      },
      "annotation": "str",
      "annotation_parts": [
@@ -9148,8 +9148,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 260,
-      "end": 262
+      "line": 261,
+      "end": 263
      },
      "annotation": "str",
      "annotation_parts": [
@@ -9176,8 +9176,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 265,
-      "end": 267
+      "line": 266,
+      "end": 268
      },
      "annotation": "str | None",
      "annotation_parts": [
@@ -9204,8 +9204,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 295,
-      "end": 297
+      "line": 296,
+      "end": 298
      },
      "annotation": "int",
      "annotation_parts": [
@@ -9232,8 +9232,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 551,
-      "end": 554
+      "line": 558,
+      "end": 561
      },
      "signature": "()",
      "returns": null,
@@ -9256,8 +9256,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 556,
-      "end": 574
+      "line": 563,
+      "end": 581
      },
      "signature": "(name=None, description=None)",
      "returns": null,
@@ -9309,8 +9309,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 285,
-      "end": 287
+      "line": 286,
+      "end": 288
      },
      "annotation": "datetime | None",
      "annotation_parts": [
@@ -9337,8 +9337,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 275,
-      "end": 277
+      "line": 276,
+      "end": 278
      },
      "annotation": "JobStatus",
      "annotation_parts": [
@@ -9367,8 +9367,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 854,
-      "end": 861
+      "line": 861,
+      "end": 868
      },
      "signature": "(interval=5, timeout=None, verbose=False, **kwargs)",
      "returns": "list[V]",
@@ -9491,8 +9491,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 694,
-      "end": 728
+      "line": 701,
+      "end": 735
      },
      "signature": "(interval=5, timeout=None, verbose=False)",
      "returns": "bool",
@@ -9573,12 +9573,12 @@
  ],
  "sdk": {
   "package": "openprotein-python",
-  "version": "0.18.2"
+  "version": "0.20.0"
  },
  "source": {
   "repository": "https://github.com/OpenProteinAI/openprotein-python",
-  "ref": "8a1da23492b02037001b1636807185dc72951c8f",
-  "tag": "v0.18.2"
+  "ref": "a2d2b483d039da0e0a1f3f88612c861c45db28c0",
+  "tag": "v0.20.0"
  },
  "generator": "scripts/pyapi + griffe 2.2.0"
 }

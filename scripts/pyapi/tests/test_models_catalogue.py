@@ -100,13 +100,13 @@ EXAMPLES = {
 ORDER: list[dict[str, str]] = [
     {"model_id": "beta", "model": "Beta", "name": "Beta"},
     {"model_id": "gamma", "model": "Gamma", "name": "Gamma"},
-    {"model_id": "omega", "model": "Omega", "name": "Omega"},
+    {"model_id": "bioemu2", "model": "BioEmu2", "name": "BioEmu2"},
     {"model_id": "alpha-big", "model": "Alpha", "name": "Alpha (big)"},
-    {"model_id": "sigma-dev-x", "model": "Sigma", "name": "Sigma dev"},
+    {"model_id": "gibbs-dev-x", "model": "Gibbs", "name": "Gibbs dev"},
     {"model_id": "alpha-small", "model": "Alpha", "name": "Alpha (small)"},
     {"model_id": "api-only", "model": "Delta", "name": "Delta"},
 ]
-EXCLUDED = ["omega", "sigma-dev-*"]
+EXCLUDED = ["bioemu2", "gibbs-dev-*"]
 
 
 def described(summary, title=None, doi=None, github=None):
@@ -176,17 +176,16 @@ class DeriveTests(unittest.TestCase):
             ],
         )
         self.assertEqual(derived.skipped, ["api-only"])
-        self.assertEqual(derived.excluded, ["omega", "sigma-dev-x"])
+        self.assertEqual(derived.excluded, ["bioemu2", "gibbs-dev-x"])
 
     def test_sdk_model_missing_from_the_order_listing_is_an_error(self):
         order = [m for m in ORDER if m["model_id"] != "beta"]
         with self.assertRaisesRegex(mc.CatalogueError, "beta"):
             mc.derive_orders(order, SDK, EXCLUDED)
 
-    def test_an_excluded_sdk_model_is_not_missing(self):
-        order = [m for m in ORDER if m["model_id"] != "beta"]
-        derived = mc.derive_orders(order, SDK, [*EXCLUDED, "beta"])
-        self.assertNotIn("beta", derived.relevance_order)
+    def test_an_excluded_sdk_model_counts_as_missing(self):
+        with self.assertRaisesRegex(mc.CatalogueError, "beta"):
+            mc.derive_orders(ORDER, SDK, ["beta"])
 
     def test_listings_are_validated(self):
         with self.assertRaises(mc.CatalogueError):
@@ -824,7 +823,7 @@ class RefreshAndReportTests(Workspace):
         )
         self.assertEqual(
             json.loads(self.paths["SOURCE_FIXTURE"].read_text()),
-            [m for m in ORDER if not mc.is_excluded(m["model_id"], EXCLUDED)],
+            ORDER,
         )
         self.assertEqual(
             list(json.loads(self.paths["DESCRIPTIONS_FIXTURE"].read_text())),

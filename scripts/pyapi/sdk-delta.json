@@ -1,6 +1,6 @@
 {
  "oracle_version": "0.16.1",
- "sdk_version": "0.18.2",
+ "sdk_version": "0.20.0",
  "note": "Reviewed SDK, curation, and extraction differences from the frozen Sphinx reference in golden/. Unlisted differences remain unexpected; update only after source and historical-link review.",
  "members_added": {
   "openprotein.align.MSAFuture": [
@@ -102,7 +102,12 @@
    "UMAP",
    "ablang2",
    "af2",
+   "alphaflow",
+   "alphaflow_md_base_v1",
+   "alphaflow_md_distilled_v1",
    "alphafold2",
+   "bioemu",
+   "bioemu_v1_1",
    "boltz1",
    "boltz1x",
    "boltz2",
@@ -128,11 +133,15 @@
    "esmc_300m",
    "esmc_600m",
    "esmc_6b",
+   "esmflow",
+   "esmflow_md_base_v1",
+   "esmflow_md_distilled_v1",
    "esmfold",
    "esmfold2",
    "esmfold2_fast",
    "esmif1",
    "get_model",
+   "gibbs",
    "list_models",
    "minifold",
    "opendde",
@@ -170,6 +179,11 @@
    "remove_chain",
    "set_chain",
    "update"
+  ],
+  "openprotein.molecules.Structure": [
+   "from_xtc",
+   "phi_psi",
+   "rmsf"
   ],
   "openprotein.predictor.PredictorModel": [
    "description",
@@ -236,6 +250,14 @@
   "openprotein.embeddings.EmbeddingsScoreFuture.wait": {
    "sphinx": "(interval=5, timeout=None, verbose=False)",
    "ours": "(interval=5, timeout=None, verbose=False, **kwargs)"
+  },
+  "openprotein.embeddings.PoET2Model.generate": {
+   "sphinx": "(prompt, query=None, design=None, use_query_structure_in_decoder=True, num_samples=100, temperature=1.0, topk=None, topp=None, max_length=1000, seed=None, ensemble_weights=None, ensemble_method=None, **kwargs)",
+   "ours": "(prompt, query=None, design=None, use_query_structure_in_decoder=True, num_samples=100, temperature=1.0, top_k=None, top_p=None, max_length=1000, seed=None, ensemble_weights=None, ensemble_method=None, **kwargs)"
+  },
+  "openprotein.embeddings.PoETModel.generate": {
+   "sphinx": "(prompt, num_samples=100, temperature=1.0, topk=None, topp=None, max_length=1000, seed=None, **kwargs)",
+   "ours": "(prompt, num_samples=100, temperature=1.0, top_k=None, top_p=None, max_length=1000, seed=None, **kwargs)"
   },
   "openprotein.embeddings.future.EmbeddingsScoreSingleSiteFuture.wait": {
    "sphinx": "(interval=5, timeout=None, verbose=False)",

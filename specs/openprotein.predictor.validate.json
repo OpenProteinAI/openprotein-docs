@@ -97,8 +97,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 300,
-      "end": 309
+      "line": 301,
+      "end": 310
      },
      "annotation": "dict[str, Any]",
      "annotation_parts": [
@@ -125,8 +125,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 492,
-      "end": 501
+      "line": 499,
+      "end": 508
      },
      "signature": "()",
      "returns": "bool",
@@ -168,8 +168,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 280,
-      "end": 282
+      "line": 281,
+      "end": 283
      },
      "annotation": "datetime",
      "annotation_parts": [
@@ -196,8 +196,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 270,
-      "end": 272
+      "line": 271,
+      "end": 273
      },
      "annotation": "str | None",
      "annotation_parts": [
@@ -224,8 +224,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 481,
-      "end": 490
+      "line": 488,
+      "end": 497
      },
      "signature": "()",
      "returns": "bool",
@@ -267,8 +267,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 290,
-      "end": 292
+      "line": 291,
+      "end": 293
      },
      "annotation": "datetime | None",
      "annotation_parts": [
@@ -295,8 +295,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 597,
-      "end": 607
+      "line": 604,
+      "end": 614
      },
      "signature": "(verbose=False, **kwargs)",
      "returns": "tuple[np.ndarray, np.ndarray, np.ndarray]",
@@ -354,8 +354,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 253,
-      "end": 255
+      "line": 254,
+      "end": 256
      },
      "annotation": "str",
      "annotation_parts": [
@@ -382,8 +382,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 260,
-      "end": 262
+      "line": 261,
+      "end": 263
      },
      "annotation": "str",
      "annotation_parts": [
@@ -410,8 +410,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 265,
-      "end": 267
+      "line": 266,
+      "end": 268
      },
      "annotation": "str | None",
      "annotation_parts": [
@@ -438,8 +438,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 295,
-      "end": 297
+      "line": 296,
+      "end": 298
      },
      "annotation": "int",
      "annotation_parts": [
@@ -466,8 +466,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 551,
-      "end": 554
+      "line": 558,
+      "end": 561
      },
      "signature": "()",
      "returns": null,
@@ -490,8 +490,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 556,
-      "end": 574
+      "line": 563,
+      "end": 581
      },
      "signature": "(name=None, description=None)",
      "returns": null,
@@ -543,8 +543,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 285,
-      "end": 287
+      "line": 286,
+      "end": 288
      },
      "annotation": "datetime | None",
      "annotation_parts": [
@@ -571,8 +571,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 275,
-      "end": 277
+      "line": 276,
+      "end": 278
      },
      "annotation": "JobStatus",
      "annotation_parts": [
@@ -601,8 +601,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 730,
-      "end": 780
+      "line": 737,
+      "end": 787
      },
      "signature": "(interval=5, timeout=None, verbose=False, **kwargs)",
      "returns": "V",
@@ -725,8 +725,8 @@
      },
      "source": {
       "file": "openprotein/jobs/futures.py",
-      "line": 694,
-      "end": 728
+      "line": 701,
+      "end": 735
      },
      "signature": "(interval=5, timeout=None, verbose=False)",
      "returns": "bool",
@@ -807,12 +807,12 @@
  ],
  "sdk": {
   "package": "openprotein-python",
-  "version": "0.18.2"
+  "version": "0.20.0"
  },
  "source": {
   "repository": "https://github.com/OpenProteinAI/openprotein-python",
-  "ref": "8a1da23492b02037001b1636807185dc72951c8f",
-  "tag": "v0.18.2"
+  "ref": "a2d2b483d039da0e0a1f3f88612c861c45db28c0",
+  "tag": "v0.20.0"
  },
  "generator": "scripts/pyapi + griffe 2.2.0"
 }

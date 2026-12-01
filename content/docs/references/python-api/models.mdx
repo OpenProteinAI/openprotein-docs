@@ -117,6 +117,40 @@ print(sequences[0])
 
 </PyGroup>
 
+<PyGroup id="gibbs" title="Gibbs" level={3}
+  anchors={[
+    "openprotein.models.Gibbs",
+    "openprotein.models.GibbsInput",
+  ]}
+>
+
+Gibbs is an all-atom generative foundation model for sampling protein conformational ensembles. It supports monomers and multimers, enables temperature-conditioned generation, and supports constraint-conditioned ensemble generation, preserving specified structural regions while sampling conformational variability in unconstrained regions. Gibbs requires a reference structure as input.
+
+| Model ID | Accessors | Interface |
+| --- | --- | --- |
+| `gibbs` | [`gibbs`](#openprotein.models.ModelsAPI.gibbs) | [`Gibbs`](#openprotein.models.Gibbs) |
+
+```python
+model = session.models.gibbs
+msa = session.align.create_msa("MKTAYIAKQRQISFVKSHFSRQ")
+prompt = msa.sample_prompt(num_sequences=16)
+reference = session.models.esmfold.fold("MKTAYIAKQRQISFVKSHFSRQ")
+
+job = model.sample(
+    [model.Input(reference_structure=reference, prompt=prompt)],
+    num_samples=10,
+)
+ensemble = job.wait()[0]
+print(len(ensemble))  # Number of conformations
+chain = next(iter(ensemble[0].values()))
+print(chain.sequence.decode(), chain.coordinates.shape)
+```
+
+<PyClass path="openprotein.models.Gibbs" />
+<PyClass path="openprotein.models.GibbsInput" />
+
+</PyGroup>
+
 <PyGroup id="boltz-2" title="Boltz-2" level={3}
   anchors={[
     "openprotein.models.Boltz2",
@@ -280,6 +314,117 @@ print(sequences[0])
 ```
 
 <PyClass path="openprotein.models.ProteinMPNN" />
+
+</PyGroup>
+
+<PyGroup id="alphaflow-md" title="AlphaFlow-MD" level={3}
+  anchors={[
+    "openprotein.models.AlphaFlow",
+    "openprotein.models.AlphaFlowInput",
+  ]}
+>
+
+AlphaFlow-MD is an AlphaFold2-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.
+
+It takes a protein sequence and its multiple sequence alignment (MSA), with the option to include a structural template passed as reference_structures, one PDB per complex, and samples conformations that capture protein dynamics.
+
+*[AlphaFold Meets Flow Matching for Generating Protein Ensembles](https://www.doi.org/10.48550/arXiv.2402.04845)* · [GitHub](https://github.com/bjing2016/alphaflow)
+
+**AlphaFlow-MD (distilled).** AlphaFlow-MD distilled to a single integration step, so each conformation costs one forward pass instead of steps of them, at some cost in ensemble spread. It takes a protein sequence and its multiple sequence alignment (MSA), with the option to include a structural template passed as reference_structures, one PDB per complex.
+
+| Model ID | Accessors | Interface |
+| --- | --- | --- |
+| `alphaflow-md-base-v1` | [`alphaflow`](#openprotein.models.ModelsAPI.alphaflow) (alias of `alphaflow_md_base_v1`), [`alphaflow_md_base_v1`](#openprotein.models.ModelsAPI.alphaflow_md_base_v1) | [`AlphaFlow`](#openprotein.models.AlphaFlow) |
+| `alphaflow-md-distilled-v1` | [`alphaflow_md_distilled_v1`](#openprotein.models.ModelsAPI.alphaflow_md_distilled_v1) | [`AlphaFlow`](#openprotein.models.AlphaFlow) |
+
+```python
+model = session.models.alphaflow
+msa = session.align.create_msa("MKTAYIAKQRQISFVKSHFSRQ")
+
+job = model.sample(
+    [model.Input(sequence="MKTAYIAKQRQISFVKSHFSRQ", msa=msa)],
+    num_samples=10,
+)
+ensemble = job.wait()[0]
+print(len(ensemble))  # Number of conformations
+chain = next(iter(ensemble[0].values()))
+print(chain.sequence.decode(), chain.coordinates.shape)
+```
+
+<PyClass path="openprotein.models.AlphaFlow" />
+<PyClass path="openprotein.models.AlphaFlowInput" />
+
+</PyGroup>
+
+<PyGroup id="esmflow-md" title="ESMFlow-MD" level={3}
+  anchors={[
+    "openprotein.models.ESMFlow",
+    "openprotein.models.ESMFlowInput",
+  ]}
+>
+
+ESMFlow-MD is an ESMFold-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.
+
+It folds through a protein language model rather than an alignment, so it takes a protein sequence alone and needs no MSA search, with the option to include a structural template passed as reference_structures, one PDB per complex.
+
+*[AlphaFold Meets Flow Matching for Generating Protein Ensembles](https://www.doi.org/10.48550/arXiv.2402.04845)* · [GitHub](https://github.com/bjing2016/alphaflow)
+
+**ESMFlow-MD (distilled).** ESMFlow-MD distilled to a single integration step, so each conformation costs one forward pass instead of steps of them, at some cost in ensemble spread. It folds through a protein language model rather than an alignment, so it takes a protein sequence alone and needs no MSA search, with the option to include a structural template passed as reference_structures, one PDB per complex.
+
+| Model ID | Accessors | Interface |
+| --- | --- | --- |
+| `esmflow-md-base-v1` | [`esmflow`](#openprotein.models.ModelsAPI.esmflow) (alias of `esmflow_md_base_v1`), [`esmflow_md_base_v1`](#openprotein.models.ModelsAPI.esmflow_md_base_v1) | [`ESMFlow`](#openprotein.models.ESMFlow) |
+| `esmflow-md-distilled-v1` | [`esmflow_md_distilled_v1`](#openprotein.models.ModelsAPI.esmflow_md_distilled_v1) | [`ESMFlow`](#openprotein.models.ESMFlow) |
+
+```python
+model = session.models.esmflow
+
+job = model.sample(
+    [model.Input(sequence="MKTAYIAKQRQISFVKSHFSRQ")],
+    num_samples=10,
+)
+ensemble = job.wait()[0]
+print(len(ensemble))  # Number of conformations
+chain = next(iter(ensemble[0].values()))
+print(chain.sequence.decode(), chain.coordinates.shape)
+```
+
+<PyClass path="openprotein.models.ESMFlow" />
+<PyClass path="openprotein.models.ESMFlowInput" />
+
+</PyGroup>
+
+<PyGroup id="bioemu-v1-1" title="BioEmu-v1.1" level={3}
+  anchors={[
+    "openprotein.models.BioEmu",
+    "openprotein.models.BioEmuInput",
+  ]}
+>
+
+BioEmu samples the approximate equilibrium ensemble of a protein monomer from its sequence and an alignment, rather than predicting a single structure. This variant carries the weights from the Science paper and is the authors' default.
+
+*[Scalable emulation of protein equilibrium ensembles with generative deep learning](https://www.doi.org/10.1126/science.adv9817)* · [GitHub](https://github.com/microsoft/bioemu)
+
+| Model ID | Accessors | Interface |
+| --- | --- | --- |
+| `bioemu-v1-1` | [`bioemu`](#openprotein.models.ModelsAPI.bioemu) (alias of `bioemu_v1_1`), [`bioemu_v1_1`](#openprotein.models.ModelsAPI.bioemu_v1_1) | [`BioEmu`](#openprotein.models.BioEmu) |
+
+```python
+model = session.models.bioemu
+msa = session.align.create_msa("MKTAYIAKQRQISFVKSHFSRQ")
+
+job = model.sample(
+    [model.Input(sequence="MKTAYIAKQRQISFVKSHFSRQ", msa=msa)],
+    num_samples=10,
+)
+ensemble = job.wait()[0]
+print(len(ensemble))  # Number of conformations
+chain = next(iter(ensemble[0].values()))
+print(chain.sequence.decode(), chain.coordinates.shape)
+```
+
+<PyClass path="openprotein.models.BioEmu" />
+<PyClass path="openprotein.models.BioEmuInput" />
 
 </PyGroup>
 
@@ -645,6 +790,7 @@ print(chain.coordinates.shape)  # (L, 37, 3): residues, atom slots, xyz
 <PyGroup id="boltz-1" title="Boltz-1" level={3}
   anchors={[
     "openprotein.models.Boltz1",
+    "openprotein.models.Boltz1x",
   ]}
 >
 
@@ -659,7 +805,7 @@ The base model, with inference-time potentials optional.
 | Model ID | Accessors | Interface |
 | --- | --- | --- |
 | `boltz-1` | [`boltz1`](#openprotein.models.ModelsAPI.boltz1) (alias of `boltz_1`), [`boltz_1`](#openprotein.models.ModelsAPI.boltz_1) | [`Boltz1`](#openprotein.models.Boltz1) |
-| `boltz-1x` | [`boltz1x`](#openprotein.models.ModelsAPI.boltz1x) (alias of `boltz_1x`), [`boltz_1x`](#openprotein.models.ModelsAPI.boltz_1x) | [`Boltz1`](#openprotein.models.Boltz1) |
+| `boltz-1x` | [`boltz1x`](#openprotein.models.ModelsAPI.boltz1x) (alias of `boltz_1x`), [`boltz_1x`](#openprotein.models.ModelsAPI.boltz_1x) | [`Boltz1x`](#openprotein.models.Boltz1x) |
 
 ```python
 from openprotein.molecules import Protein
@@ -677,6 +823,7 @@ print(chain.coordinates.shape)  # (L, 37, 3): residues, atom slots, xyz
 ```
 
 <PyClass path="openprotein.models.Boltz1" />
+<PyClass path="openprotein.models.Boltz1x" />
 
 </PyGroup>
 
@@ -948,6 +1095,7 @@ print(logits[0].shape)
     "openprotein.models.ProteinLanguageModel",
     "openprotein.models.StructurePredictionModel",
     "openprotein.models.StructureGenerativeModel",
+    "openprotein.models.StructureEnsemblePredictionModel",
   ]}
 >
 
@@ -959,6 +1107,7 @@ For model-specific options, see the [model documentation](/models) and the [Mode
 <PyClass path="openprotein.models.ProteinLanguageModel" />
 <PyClass path="openprotein.models.StructurePredictionModel" />
 <PyClass path="openprotein.models.StructureGenerativeModel" />
+<PyClass path="openprotein.models.StructureEnsemblePredictionModel" />
 
 </PyGroup>
 

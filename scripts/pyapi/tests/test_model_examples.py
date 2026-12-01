@@ -74,7 +74,7 @@ class ExampleInventoryTests(unittest.TestCase):
         self.assertIn("reduction=None", esm2)
         self.assertIn("embedding.shape", esm2)
         self.assertIn("tokens (including special tokens)", esm2)
-        for name in ("ESMFold", "BoltzGen"):
+        for name in ("ESMFold", "BoltzGen", "BioEmu-v1.1"):
             with self.subTest(model=name):
                 block = block_of(models[name])
                 self.assertIn("job.wait()[0]", block)
@@ -88,14 +88,18 @@ class ExampleInventoryTests(unittest.TestCase):
                 with self.subTest(section=section["heading"]):
                     self.assertEqual({path for path in paths if path in code}, set())
 
-    def test_models_in_a_section_share_one_class_and_one_method_list(self):
+    def test_models_in_a_section_share_one_method_list_and_its_verbs(self):
         for base in BASE_ORDER:
             ids = base["models"]
+            paths = METHODS[ids[0]]
+            self.assertEqual({tuple(METHODS[i]) for i in ids}, {tuple(paths)}, base)
             self.assertEqual(
-                {tuple(METHODS[i]) for i in ids}, {tuple(METHODS[ids[0]])}, base
-            )
-            self.assertEqual(
-                {mc.interface_of(SDK, i) for i in ids}, {mc.interface_of(SDK, ids[0])}
+                {
+                    tuple(me.map_paths(CLASSES, mc.interface_of(SDK, i), paths)[0].items())
+                    for i in ids
+                },
+                {tuple(me.map_paths(CLASSES, mc.interface_of(SDK, ids[0]), paths)[0].items())},
+                base,
             )
 
     def test_the_default_accessor_is_the_sections_first_model_and_class_default(self):
@@ -117,7 +121,8 @@ class ExampleInventoryTests(unittest.TestCase):
                 if path in EXPECTED_VERBS:
                     self.assertEqual(verb, EXPECTED_VERBS[path], (cls, path))
                 elif path == "batch/structures":
-                    self.assertEqual(verb, "fold", cls)
+                    ensemble = "StructureEnsemblePredictionModel" in CLASSES.mro(cls)
+                    self.assertEqual(verb, "sample" if ensemble else "fold", cls)
                 else:
                     self.fail(f"unmapped path {path} on {cls}")
 
@@ -170,7 +175,11 @@ class ExampleInventoryTests(unittest.TestCase):
     def test_override_keys_name_real_sdk_classes(self):
         self.assertLessEqual(me.example_class_names(EXAMPLES), set(CLASSES.classes))
 
-    def test_msa_fold_inputs_follow_the_sdk(self):
+    def test_ensemble_and_msa_fold_inputs_follow_the_sdk(self):
+        flow = block_of(sections()["AlphaFlow-MD"])
+        self.assertIn("create_msa", flow)
+        self.assertIn("model.Input(sequence=", flow)
+        self.assertNotIn("create_msa", block_of(sections()["ESMFlow-MD"]))
         for needs in (
             "AlphaFold2",
             "Boltz-2",
@@ -188,6 +197,18 @@ class ExampleInventoryTests(unittest.TestCase):
             )
         for single in ("ESMFold", "MiniFold"):
             self.assertNotIn("msa", block_of(sections()[single]), single)
+
+    def test_ensemble_input_cards_sit_beside_their_model_class(self):
+        for heading, cls in (
+            ("AlphaFlow-MD", "AlphaFlow"),
+            ("ESMFlow-MD", "ESMFlow"),
+            ("BioEmu-v1.1", "BioEmu"),
+        ):
+            targets = [e["target"] for e in sections()[heading]["entries"]]
+            self.assertEqual(
+                targets,
+                [f"openprotein.models.{cls}", f"openprotein.models.{cls}Input"],
+            )
 
     def test_card_members_are_the_advertised_verbs(self):
         for base in BASE_ORDER:
@@ -266,6 +287,15 @@ class VerificationControlTests(unittest.TestCase):
         self.assertEqual(
             self.check(many), ["ESM2.embed takes 2 positional arguments, got 4"]
         )
+
+    def test_an_input_class_call_is_checked_against_its_fields(self):
+        flow = (
+            "```python\nmodel = session.models.alphaflow\n\n"
+            'job = model.sample([model.Input(sequence="MKT")], num_samples=1)\n```'
+        )
+        self.assertEqual(self.check(flow), ["AlphaFlow.Input is missing msa"])
+        bad = flow.replace('sequence="MKT"', 'sequence="MKT", msa=m, nope=1')
+        self.assertEqual(self.check(bad), ["AlphaFlow.Input has no parameter nope"])
 
     def test_the_block_calls_the_advertised_verbs_in_order(self):
         wrong = self.GOOD.replace(

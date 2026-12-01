@@ -180,30 +180,34 @@ assert.deepEqual(pathCard.methods[0].outputs, ['score', 'uncertainty']);
 assert.equal(pathCard.methods[0].default_output, 'score');
 assert.deepEqual(pathCard.tools.map(({ key }) => key), ['substitution_analysis', 'structure_prediction']);
 
-// The structure tool requires batch/structures.
+// Structure tools require batch/structures and select exactly one route.
 const { SITE } = await import('../lib/site.ts');
 const structureMethod = { path: 'batch/structures', outputs: ['structures'] };
 const legacyStructureMethod = { input: 'batch', output: 'structures', outputs: ['structures'] };
-for (const method of [structureMethod, legacyStructureMethod]) {
-  const [card] = buildModelCards([{ ...model('arbitrary /?', 'test'), tags: ['structure', 'fold'], methods: [method] }]);
-  assert.deepEqual(card.tools, [{ key: 'structure_prediction', text: 'Structure prediction', href: `${SITE.appUrl}/fold?model=${encodeURIComponent('arbitrary /?')}` }]);
-  assert.deepEqual(card.methodOutputs, ['structures']);
-  assert.deepEqual(card.methodChips.map((chip) => chip.output), ['structures']);
+for (const id of ['arbitrary /?', 'bioemu-v1-1', 'alphaflow-md-base-v1', 'esmflow-md-base-v1', 'gibbs']) {
+  for (const method of [structureMethod, legacyStructureMethod]) {
+    const [card] = buildModelCards([{ ...model(id, 'test'), tags: ['structure', 'fold', 'ensemble'], methods: [method] }]);
+    assert.deepEqual(card.tools, [{ key: 'structure_ensemble', text: 'Structure ensemble', href: `${SITE.appUrl}/ensemble?model=${encodeURIComponent(id)}` }]);
+    assert.deepEqual(card.methodOutputs, ['structures']);
+    assert.deepEqual(card.methodChips.map((chip) => chip.output), ['structures']);
+  }
 }
 for (const tags of [undefined, null, ['structure', 'fold']]) {
   const [card] = buildModelCards([{ ...model('predictor', 'test'), tags, methods: [structureMethod] }]);
   assert.deepEqual(card.tools, [{ key: 'structure_prediction', text: 'Structure prediction', href: `${SITE.appUrl}/fold?model=predictor` }]);
 }
-const [noStructures] = buildModelCards([{ ...model('tagged', 'test'), tags: ['structure'] }]);
+const [bioemu2] = buildModelCards([{ ...model('bioemu2', 'test'), tags: ['structure', 'fold'], methods: [structureMethod] }]);
+assert.deepEqual(bioemu2.tools, [{ key: 'structure_ensemble', text: 'Structure ensemble', href: `${SITE.appUrl}/ensemble?model=bioemu2` }]);
+const [noStructures] = buildModelCards([{ ...model('tagged', 'test'), tags: ['ensemble'] }]);
 assert.deepEqual(noStructures.tools.map(({ key }) => key), ['train', 'cluster', 'hit_selection']);
-const [multiTool] = buildModelCards([{ ...model('multi', 'test'), tags: ['structure'], methods: [structureMethod, ...model('multi', 'test').methods, { path: 'batch/loglikelihood', outputs: ['loglikelihood'] }, { path: 'generate/sequences', outputs: ['sequences'] }] }]);
+const [multiTool] = buildModelCards([{ ...model('multi', 'test'), tags: ['ensemble'], methods: [structureMethod, ...model('multi', 'test').methods, { path: 'batch/loglikelihood', outputs: ['loglikelihood'] }, { path: 'generate/sequences', outputs: ['sequences'] }] }]);
 assert.deepEqual(multiTool.tools.map(({ key, href }) => [key, href]), [
   ['de_novo_design', `${SITE.appUrl}/generate?model=multi`],
   ['train', `${SITE.appUrl}/train?model=multi`],
   ['score_sequences', `${SITE.appUrl}/predict?model=multi`],
   ['substitution_analysis', `${SITE.appUrl}/substitutions?model=multi`],
   ['indel_analysis', `${SITE.appUrl}/indel?model=multi`],
-  ['structure_prediction', `${SITE.appUrl}/fold?model=multi`],
+  ['structure_ensemble', `${SITE.appUrl}/ensemble?model=multi`],
   ['cluster', `${SITE.appUrl}/cluster?model=multi`],
   ['hit_selection', `${SITE.appUrl}/selection?model=multi`],
 ]);

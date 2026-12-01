@@ -838,6 +838,12 @@
       "qualname": "GPModel"
     },
     {
+      "public": "openprotein.models.Gibbs",
+      "canonical": "openprotein.models.structure_ensemble_prediction_model.Gibbs",
+      "file": "openprotein/models/structure_ensemble_prediction_model.py",
+      "qualname": "Gibbs"
+    },
+    {
       "public": "openprotein.models.LinearKernel",
       "canonical": "openprotein.models.kernels.LinearKernel",
       "file": "openprotein/models/kernels.py",
@@ -956,6 +962,12 @@
       "canonical": "openprotein.models.inverse_folding.SolubleMPNN",
       "file": "openprotein/models/inverse_folding.py",
       "qualname": "SolubleMPNN"
+    },
+    {
+      "public": "openprotein.models.StructureEnsemblePredictionModel",
+      "canonical": "openprotein.models.structure_ensemble_prediction_model.StructureEnsemblePredictionModel",
+      "file": "openprotein/models/structure_ensemble_prediction_model.py",
+      "qualname": "StructureEnsemblePredictionModel"
     },
     {
       "public": "openprotein.models.StructureGenerationFuture",
@@ -1385,9 +1397,30 @@
       "opendde": false
     },
     {
+      "name": "alphaflow_md_base_v1",
+      "modelId": "alphaflow-md-base-v1",
+      "interface": "openprotein.models.StructureEnsemblePredictionModel",
+      "aliasOf": null,
+      "opendde": false
+    },
+    {
+      "name": "alphaflow_md_distilled_v1",
+      "modelId": "alphaflow-md-distilled-v1",
+      "interface": "openprotein.models.StructureEnsemblePredictionModel",
+      "aliasOf": null,
+      "opendde": false
+    },
+    {
       "name": "alphafold2",
       "modelId": "alphafold2",
       "interface": "openprotein.models.StructurePredictionModel",
+      "aliasOf": null,
+      "opendde": false
+    },
+    {
+      "name": "bioemu_v1_1",
+      "modelId": "bioemu-v1-1",
+      "interface": "openprotein.models.StructureEnsemblePredictionModel",
       "aliasOf": null,
       "opendde": false
     },
@@ -1567,6 +1600,20 @@
       "opendde": false
     },
     {
+      "name": "esmflow_md_base_v1",
+      "modelId": "esmflow-md-base-v1",
+      "interface": "openprotein.models.StructureEnsemblePredictionModel",
+      "aliasOf": null,
+      "opendde": false
+    },
+    {
+      "name": "esmflow_md_distilled_v1",
+      "modelId": "esmflow-md-distilled-v1",
+      "interface": "openprotein.models.StructureEnsemblePredictionModel",
+      "aliasOf": null,
+      "opendde": false
+    },
+    {
       "name": "esmfold",
       "modelId": "esmfold",
       "interface": "openprotein.models.StructurePredictionModel",
@@ -1591,6 +1638,13 @@
       "name": "esmif1",
       "modelId": "esm-if1",
       "interface": "openprotein.models.ESMIF1",
+      "aliasOf": null,
+      "opendde": false
+    },
+    {
+      "name": "gibbs",
+      "modelId": "gibbs",
+      "interface": "openprotein.models.Gibbs",
       "aliasOf": null,
       "opendde": false
     },

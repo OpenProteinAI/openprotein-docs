@@ -14,7 +14,7 @@ for (const name of process.argv.slice(2)) {
   if (!ALL_PAGES.includes(name)) throw new Error(`Unlisted Python API page: ${name}`);
 }
 // Section ids (not dotted paths, which the retirement registry covers) retired on purpose.
-const RETIRED_SECTION_IDS = { models: ["results-1"] };
+const RETIRED_SECTION_IDS = { models: ["ensembles", "results-1"] };
 const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ALL_PAGES;
 
 const documents = readdirSync(SPECS)

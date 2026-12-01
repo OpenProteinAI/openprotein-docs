@@ -553,17 +553,7 @@
               "target": "openprotein.models.ModelsAPI",
               "options": {
                 "members": true,
-                "inherited-members": true,
-                "exclude-members": [
-                  "alphaflow",
-                  "alphaflow_md_base_v1",
-                  "alphaflow_md_distilled_v1",
-                  "bioemu",
-                  "bioemu_v1_1",
-                  "esmflow",
-                  "esmflow_md_base_v1",
-                  "esmflow_md_distilled_v1"
-                ]
+                "inherited-members": true
               }
             }
           ],
@@ -608,6 +598,34 @@
                   "fit_gp"
                 ],
                 "inherited-members": true
+              }
+            }
+          ],
+          "autosummary": []
+        },
+        {
+          "heading": "Gibbs",
+          "level": 3,
+          "nested": true,
+          "prose": "Gibbs is an all-atom generative foundation model for sampling protein conformational ensembles. It supports monomers and multimers, enables temperature-conditioned generation, and supports constraint-conditioned ensemble generation, preserving specified structural regions while sampling conformational variability in unconstrained regions. Gibbs requires a reference structure as input.\n\n| Model ID | Accessors | Interface |\n| --- | --- | --- |\n| `gibbs` | [`gibbs`](#openprotein.models.ModelsAPI.gibbs) | [`Gibbs`](#openprotein.models.Gibbs) |\n\n```python\nmodel = session.models.gibbs\nmsa = session.align.create_msa(\"MKTAYIAKQRQISFVKSHFSRQ\")\nprompt = msa.sample_prompt(num_sequences=16)\nreference = session.models.esmfold.fold(\"MKTAYIAKQRQISFVKSHFSRQ\")\n\njob = model.sample(\n    [model.Input(reference_structure=reference, prompt=prompt)],\n    num_samples=10,\n)\nensemble = job.wait()[0]\nprint(len(ensemble))  # Number of conformations\nchain = next(iter(ensemble[0].values()))\nprint(chain.sequence.decode(), chain.coordinates.shape)\n```",
+          "entries": [
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.Gibbs",
+              "options": {
+                "members": [
+                  "metadata",
+                  "methods",
+                  "sample"
+                ],
+                "inherited-members": true
+              }
+            },
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.GibbsInput",
+              "options": {
+                "members": true
               }
             }
           ],
@@ -701,6 +719,90 @@
                   "generate"
                 ],
                 "inherited-members": true
+              }
+            }
+          ],
+          "autosummary": []
+        },
+        {
+          "heading": "AlphaFlow-MD",
+          "level": 3,
+          "nested": true,
+          "prose": "AlphaFlow-MD is an AlphaFold2-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nIt takes a protein sequence and its multiple sequence alignment (MSA), with the option to include a structural template passed as reference_structures, one PDB per complex, and samples conformations that capture protein dynamics.\n\n*[AlphaFold Meets Flow Matching for Generating Protein Ensembles](https://www.doi.org/10.48550/arXiv.2402.04845)* · [GitHub](https://github.com/bjing2016/alphaflow)\n\n**AlphaFlow-MD (distilled).** AlphaFlow-MD distilled to a single integration step, so each conformation costs one forward pass instead of steps of them, at some cost in ensemble spread. It takes a protein sequence and its multiple sequence alignment (MSA), with the option to include a structural template passed as reference_structures, one PDB per complex.\n\n| Model ID | Accessors | Interface |\n| --- | --- | --- |\n| `alphaflow-md-base-v1` | [`alphaflow`](#openprotein.models.ModelsAPI.alphaflow) (alias of `alphaflow_md_base_v1`), [`alphaflow_md_base_v1`](#openprotein.models.ModelsAPI.alphaflow_md_base_v1) | [`AlphaFlow`](#openprotein.models.AlphaFlow) |\n| `alphaflow-md-distilled-v1` | [`alphaflow_md_distilled_v1`](#openprotein.models.ModelsAPI.alphaflow_md_distilled_v1) | [`AlphaFlow`](#openprotein.models.AlphaFlow) |\n\n```python\nmodel = session.models.alphaflow\nmsa = session.align.create_msa(\"MKTAYIAKQRQISFVKSHFSRQ\")\n\njob = model.sample(\n    [model.Input(sequence=\"MKTAYIAKQRQISFVKSHFSRQ\", msa=msa)],\n    num_samples=10,\n)\nensemble = job.wait()[0]\nprint(len(ensemble))  # Number of conformations\nchain = next(iter(ensemble[0].values()))\nprint(chain.sequence.decode(), chain.coordinates.shape)\n```",
+          "entries": [
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.AlphaFlow",
+              "options": {
+                "members": [
+                  "metadata",
+                  "methods",
+                  "sample"
+                ],
+                "inherited-members": true
+              }
+            },
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.AlphaFlowInput",
+              "options": {
+                "members": true
+              }
+            }
+          ],
+          "autosummary": []
+        },
+        {
+          "heading": "ESMFlow-MD",
+          "level": 3,
+          "nested": true,
+          "prose": "ESMFlow-MD is an ESMFold-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nIt folds through a protein language model rather than an alignment, so it takes a protein sequence alone and needs no MSA search, with the option to include a structural template passed as reference_structures, one PDB per complex.\n\n*[AlphaFold Meets Flow Matching for Generating Protein Ensembles](https://www.doi.org/10.48550/arXiv.2402.04845)* · [GitHub](https://github.com/bjing2016/alphaflow)\n\n**ESMFlow-MD (distilled).** ESMFlow-MD distilled to a single integration step, so each conformation costs one forward pass instead of steps of them, at some cost in ensemble spread. It folds through a protein language model rather than an alignment, so it takes a protein sequence alone and needs no MSA search, with the option to include a structural template passed as reference_structures, one PDB per complex.\n\n| Model ID | Accessors | Interface |\n| --- | --- | --- |\n| `esmflow-md-base-v1` | [`esmflow`](#openprotein.models.ModelsAPI.esmflow) (alias of `esmflow_md_base_v1`), [`esmflow_md_base_v1`](#openprotein.models.ModelsAPI.esmflow_md_base_v1) | [`ESMFlow`](#openprotein.models.ESMFlow) |\n| `esmflow-md-distilled-v1` | [`esmflow_md_distilled_v1`](#openprotein.models.ModelsAPI.esmflow_md_distilled_v1) | [`ESMFlow`](#openprotein.models.ESMFlow) |\n\n```python\nmodel = session.models.esmflow\n\njob = model.sample(\n    [model.Input(sequence=\"MKTAYIAKQRQISFVKSHFSRQ\")],\n    num_samples=10,\n)\nensemble = job.wait()[0]\nprint(len(ensemble))  # Number of conformations\nchain = next(iter(ensemble[0].values()))\nprint(chain.sequence.decode(), chain.coordinates.shape)\n```",
+          "entries": [
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.ESMFlow",
+              "options": {
+                "members": [
+                  "metadata",
+                  "methods",
+                  "sample"
+                ],
+                "inherited-members": true
+              }
+            },
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.ESMFlowInput",
+              "options": {
+                "members": true
+              }
+            }
+          ],
+          "autosummary": []
+        },
+        {
+          "heading": "BioEmu-v1.1",
+          "level": 3,
+          "nested": true,
+          "prose": "BioEmu samples the approximate equilibrium ensemble of a protein monomer from its sequence and an alignment, rather than predicting a single structure. This variant carries the weights from the Science paper and is the authors' default.\n\n*[Scalable emulation of protein equilibrium ensembles with generative deep learning](https://www.doi.org/10.1126/science.adv9817)* · [GitHub](https://github.com/microsoft/bioemu)\n\n| Model ID | Accessors | Interface |\n| --- | --- | --- |\n| `bioemu-v1-1` | [`bioemu`](#openprotein.models.ModelsAPI.bioemu) (alias of `bioemu_v1_1`), [`bioemu_v1_1`](#openprotein.models.ModelsAPI.bioemu_v1_1) | [`BioEmu`](#openprotein.models.BioEmu) |\n\n```python\nmodel = session.models.bioemu\nmsa = session.align.create_msa(\"MKTAYIAKQRQISFVKSHFSRQ\")\n\njob = model.sample(\n    [model.Input(sequence=\"MKTAYIAKQRQISFVKSHFSRQ\", msa=msa)],\n    num_samples=10,\n)\nensemble = job.wait()[0]\nprint(len(ensemble))  # Number of conformations\nchain = next(iter(ensemble[0].values()))\nprint(chain.sequence.decode(), chain.coordinates.shape)\n```",
+          "entries": [
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.BioEmu",
+              "options": {
+                "members": [
+                  "metadata",
+                  "methods",
+                  "sample"
+                ],
+                "inherited-members": true
+              }
+            },
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.BioEmuInput",
+              "options": {
+                "members": true
               }
             }
           ],
@@ -933,11 +1035,23 @@
           "heading": "Boltz-1",
           "level": 3,
           "nested": true,
-          "prose": "Boltz-1 open-source all-atom structure prediction model, approaching AlphaFold3 accuracy. Predicts protein, DNA, RNA and ligand complexes, with optional constraints.\n\nThe base model, with inference-time potentials optional.\n\n*[Boltz-1: Democratizing Biomolecular Interaction Modeling](https://www.doi.org/10.1101/2024.11.19.624167)* · [GitHub](https://github.com/jwohlwend/boltz)\n\n**Boltz-1x.** Boltz-1's weights with Boltz-steering: inference-time potentials that fix steric clashes, bond geometry and chirality for more physically plausible poses.\n\n| Model ID | Accessors | Interface |\n| --- | --- | --- |\n| `boltz-1` | [`boltz1`](#openprotein.models.ModelsAPI.boltz1) (alias of `boltz_1`), [`boltz_1`](#openprotein.models.ModelsAPI.boltz_1) | [`Boltz1`](#openprotein.models.Boltz1) |\n| `boltz-1x` | [`boltz1x`](#openprotein.models.ModelsAPI.boltz1x) (alias of `boltz_1x`), [`boltz_1x`](#openprotein.models.ModelsAPI.boltz_1x) | [`Boltz1`](#openprotein.models.Boltz1) |\n\n```python\nfrom openprotein.molecules import Protein\n\nmodel = session.models.boltz1\nprotein = Protein(\"MKTAYIAKQRQISFVKSHFSRQ\")\nprotein.msa = session.align.create_msa(\"MKTAYIAKQRQISFVKSHFSRQ\")\n\njob = model.fold(protein)\nstructure = job.wait()[0]\nconformation = structure[0]\nchain = next(iter(conformation.values()))\nprint(chain.sequence.decode())\nprint(chain.coordinates.shape)  # (L, 37, 3): residues, atom slots, xyz\n```",
+          "prose": "Boltz-1 open-source all-atom structure prediction model, approaching AlphaFold3 accuracy. Predicts protein, DNA, RNA and ligand complexes, with optional constraints.\n\nThe base model, with inference-time potentials optional.\n\n*[Boltz-1: Democratizing Biomolecular Interaction Modeling](https://www.doi.org/10.1101/2024.11.19.624167)* · [GitHub](https://github.com/jwohlwend/boltz)\n\n**Boltz-1x.** Boltz-1's weights with Boltz-steering: inference-time potentials that fix steric clashes, bond geometry and chirality for more physically plausible poses.\n\n| Model ID | Accessors | Interface |\n| --- | --- | --- |\n| `boltz-1` | [`boltz1`](#openprotein.models.ModelsAPI.boltz1) (alias of `boltz_1`), [`boltz_1`](#openprotein.models.ModelsAPI.boltz_1) | [`Boltz1`](#openprotein.models.Boltz1) |\n| `boltz-1x` | [`boltz1x`](#openprotein.models.ModelsAPI.boltz1x) (alias of `boltz_1x`), [`boltz_1x`](#openprotein.models.ModelsAPI.boltz_1x) | [`Boltz1x`](#openprotein.models.Boltz1x) |\n\n```python\nfrom openprotein.molecules import Protein\n\nmodel = session.models.boltz1\nprotein = Protein(\"MKTAYIAKQRQISFVKSHFSRQ\")\nprotein.msa = session.align.create_msa(\"MKTAYIAKQRQISFVKSHFSRQ\")\n\njob = model.fold(protein)\nstructure = job.wait()[0]\nconformation = structure[0]\nchain = next(iter(conformation.values()))\nprint(chain.sequence.decode())\nprint(chain.coordinates.shape)  # (L, 37, 3): residues, atom slots, xyz\n```",
           "entries": [
             {
               "directive": "autoclass",
               "target": "openprotein.models.Boltz1",
+              "options": {
+                "members": [
+                  "metadata",
+                  "methods",
+                  "fold"
+                ],
+                "inherited-members": true
+              }
+            },
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.Boltz1x",
               "options": {
                 "members": [
                   "metadata",
@@ -1178,6 +1292,18 @@
                   "metadata",
                   "methods",
                   "generate"
+                ],
+                "inherited-members": true
+              }
+            },
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.StructureEnsemblePredictionModel",
+              "options": {
+                "members": [
+                  "metadata",
+                  "methods",
+                  "fold"
                 ],
                 "inherited-members": true
               }
@@ -1618,7 +1744,7 @@
         {
           "heading": null,
           "level": 0,
-          "prose": "Use `session.jobs.list(...)` and `session.jobs.get_job(...)` to inspect job records. Use `session.jobs.get(...)` to load the result reader. A job record describes the submission and its status; the reader provides methods to wait for and read results.\n\n`wait_until_done()` waits for a terminal status and does not establish success: a failed or canceled job is also done. It does not fetch results. Check the job status before interpreting completion; result readers have their own failure and timeout behavior.\n\nGiven a stored job ID, refresh and check the status before reading results:\n\n```python\nfrom openprotein.errors import AuthError, JobFailedException, TimeoutException\nfrom openprotein.jobs import JobStatus\n\ntry:\n    future = session.jobs.get(job_id)\n    future.wait_until_done(timeout=600)\n    if future.status == JobStatus.SUCCESS:\n        results = future.get()\n    else:\n        print(\"Job ended:\", future.status, future.job.failure_message)\nexcept TimeoutException as error:\n    print(\"Polling timed out:\", error)\nexcept JobFailedException as error:\n    print(\"Job failed:\", error)\nexcept AuthError as error:\n    print(\"Authentication failed:\", error)\n```\n\n`refresh()` updates the stored job record; `wait_until_done()` polls and updates it without reading results. The base `Future.get()` raises `JobFailedException` for `FAILURE`; some specialized readers have their own checks. `TimeoutException` covers polling timeouts. Network requests can also raise `requests.exceptions.Timeout`, an API `HTTPError`, or `openprotein.base.TimeoutError` for a gateway timeout. A timeout does not imply that the job was canceled.\n\n`FutureUnit.get()` and `FutureUnit.wait()` raise `JobFailedException` when the unit is known to have failed or been canceled. A collection read can raise `JobOutputsNotReady` if the results are not ready; a direct position read can instead raise `HTTPError`. `InvalidJob` indicates a missing or invalid job.",
+          "prose": "Use `session.jobs.list(...)` and `session.jobs.get_job(...)` to inspect job records. Use `session.jobs.get(...)` to load the result reader. A job record describes the submission and its status; the reader provides methods to wait for and read results.\n\n`wait_until_done()` waits for a terminal status and does not establish success: a failed or canceled job is also done. It does not fetch results. Check the job status before interpreting completion; result readers have their own failure and timeout behavior.\n\nGiven a stored job ID, refresh and check the status before reading results:\n\n```python\nfrom openprotein.errors import AuthError, JobFailedException, TimeoutException\nfrom openprotein.jobs import JobStatus\n\ntry:\n    future = session.jobs.get(job_id)\n    future.wait_until_done(timeout=600)\n    if future.status == JobStatus.SUCCESS:\n        results = future.get()\n    else:\n        print(\"Job ended:\", future.status, future.job.failure_message)\nexcept TimeoutException as error:\n    print(\"Polling timed out:\", error)\nexcept JobFailedException as error:\n    print(\"Job failed:\", error)\nexcept AuthError as error:\n    print(\"Authentication failed:\", error)\n```\n\n`refresh()` updates the stored job record; `wait_until_done()` polls and updates it without reading results. The base `Future.get()` raises `JobFailedException` for `FAILURE`; some specialized readers have their own checks. `TimeoutException` covers polling timeouts. Network requests can also raise `requests.exceptions.Timeout`, an API `HTTPError`, or `openprotein.base.TimeoutError` for a gateway timeout. A timeout does not imply that the job was canceled.\n\n`FutureUnit.get()` and `FutureUnit.wait()` raise `JobFailedException` when the unit is known to have failed or been canceled. Collection and position reads raise `JobOutputsNotReady` with the reason when the results are not ready. `InvalidJob` indicates a missing or invalid job.",
           "entries": [],
           "autosummary": []
         },

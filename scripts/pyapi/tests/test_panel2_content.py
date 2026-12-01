@@ -69,7 +69,8 @@ class Panel2ContentTests(unittest.TestCase):
         self.assertIn("JobOutputsNotReady", page)
         self.assertIn("409", page)
         self.assertIn("session.get", position)
-        self.assertNotIn("JobOutputsNotReady", position)
+        self.assertIn("JobOutputsNotReady", position)
+        self.assertIn("409", position)
         futures = ast.parse((sdk / "futures.py").read_text())
         unit = next(
             n
@@ -111,7 +112,7 @@ class Panel2ContentTests(unittest.TestCase):
             "JobOutputsNotReady",
             "terminal status",
             "`FutureUnit.get()` and `FutureUnit.wait()` raise `JobFailedException`",
-            "a direct position read can instead raise `HTTPError`",
+            "Collection and position reads raise `JobOutputsNotReady` with the reason",
         ):
             self.assertIn(value, jobs)
 

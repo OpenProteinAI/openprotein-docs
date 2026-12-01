@@ -2165,8 +2165,8 @@
    "module": "openprotein.molecules.structure",
    "source": {
     "file": "openprotein/molecules/structure.py",
-    "line": 16,
-    "end": 213
+    "line": 20,
+    "end": 426
    },
    "members": [
     {
@@ -2177,8 +2177,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/molecules/structure.py",
-      "line": 24,
-      "end": 25
+      "line": 28,
+      "end": 29
      },
      "annotation": "str | None",
      "annotation_parts": [
@@ -2197,8 +2197,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/molecules/structure.py",
-      "line": 49,
-      "end": 51
+      "line": 53,
+      "end": 55
      },
      "signature": "(complex)",
      "returns": "Structure",
@@ -2239,8 +2239,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/molecules/structure.py",
-      "line": 53,
-      "end": 63
+      "line": 57,
+      "end": 67
      },
      "signature": "(format='cif')",
      "returns": "str",
@@ -2281,8 +2281,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/molecules/structure.py",
-      "line": 65,
-      "end": 89
+      "line": 69,
+      "end": 80
      },
      "signature": "(path, use_bfactor_as_plddt=None, verbose=True)",
      "returns": "Structure",
@@ -2345,8 +2345,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/molecules/structure.py",
-      "line": 91,
-      "end": 114
+      "line": 82,
+      "end": 105
      },
      "signature": "(filestring, format, use_bfactor_as_plddt=None, verbose=True)",
      "returns": "Structure",
@@ -2421,8 +2421,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/molecules/structure.py",
-      "line": 116,
-      "end": 144
+      "line": 107,
+      "end": 135
      },
      "signature": "(pdb_id, verbose=True)",
      "returns": "Structure",
@@ -2495,6 +2495,287 @@
          ],
          "default": null,
          "text": "If the PDB ID is invalid, the server is unreachable,\nor the request returns a 404/500 status code."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "from_xtc",
+     "kind": "method",
+     "doc": "Creates a Structure with one model per frame of an XTC trajectory.\n\nReads the chains, residues and atom names from the topology file, and the\ncoordinates from the trajectory. Each frame is then built with\n``Complex._from_structure_block``.\n\nRequires mdtraj (``pip install openprotein-python[xtc]``).\n\nParameters\n----------\nxtc_path : Path or str\n    The XTC trajectory.\ntopology : Path or str\n    PDB or mmCIF file, optionally gzipped. Its atoms must be in the same order\n    as in the trajectory. Only the first model is used.\nverbose : bool, optional\n    Whether to print warnings about the topology to stdout. Defaults to True.\n\nReturns\n-------\nStructure\n    One [`Complex`](/references/python-api/molecules#openprotein.molecules.Complex) per frame, with coordinates converted to \u00c5 from nm.\n\nRaises\n------\nImportError\n    If mdtraj is not installed.\nValueError\n    If the topology and the trajectory have different numbers of atoms.\n\nExamples\n--------\n>>> structure = Structure.from_xtc(\"md.xtc\", \"md_topology.pdb\")",
+     "inherited_from": null,
+     "inherited_from_ref": null,
+     "source": {
+      "file": "openprotein/molecules/structure.py",
+      "line": 137,
+      "end": 223
+     },
+     "signature": "(xtc_path, topology, verbose=True)",
+     "returns": "Structure",
+     "returns_parts": [
+      {
+       "text": "Structure",
+       "path": "openprotein.molecules.Structure",
+       "page": "molecules"
+      }
+     ],
+     "parsed": [
+      {
+       "kind": "text",
+       "text": "Creates a Structure with one model per frame of an XTC trajectory.\n\nReads the chains, residues and atom names from the topology file, and the\ncoordinates from the trajectory. Each frame is then built with\n``Complex._from_structure_block``.\n\nRequires mdtraj (``pip install openprotein-python[xtc]``)."
+      },
+      {
+       "kind": "parameters",
+       "items": [
+        {
+         "name": "xtc_path",
+         "type": "Path or str",
+         "type_parts": [
+          {
+           "text": "Path or str"
+          }
+         ],
+         "default": null,
+         "text": "The XTC trajectory."
+        },
+        {
+         "name": "topology",
+         "type": "Path or str",
+         "type_parts": [
+          {
+           "text": "Path or str"
+          }
+         ],
+         "default": null,
+         "text": "PDB or mmCIF file, optionally gzipped. Its atoms must be in the same order\nas in the trajectory. Only the first model is used."
+        },
+        {
+         "name": "verbose",
+         "type": "bool",
+         "type_parts": [
+          {
+           "text": "bool"
+          }
+         ],
+         "default": "True",
+         "text": "Whether to print warnings about the topology to stdout. Defaults to True."
+        }
+       ]
+      },
+      {
+       "kind": "returns",
+       "items": [
+        {
+         "name": null,
+         "type": "Structure",
+         "type_parts": [
+          {
+           "text": "Structure",
+           "path": "openprotein.molecules.Structure",
+           "page": "molecules"
+          }
+         ],
+         "text": "One [`Complex`](/references/python-api/molecules#openprotein.molecules.Complex) per frame, with coordinates converted to \u00c5 from nm."
+        }
+       ]
+      },
+      {
+       "kind": "raises",
+       "items": [
+        {
+         "name": null,
+         "type": "ImportError",
+         "type_parts": [
+          {
+           "text": "ImportError"
+          }
+         ],
+         "default": null,
+         "text": "If mdtraj is not installed."
+        },
+        {
+         "name": null,
+         "type": "ValueError",
+         "type_parts": [
+          {
+           "text": "ValueError"
+          }
+         ],
+         "default": null,
+         "text": "If the topology and the trajectory have different numbers of atoms."
+        }
+       ]
+      },
+      {
+       "kind": "examples",
+       "items": [
+        ">>> structure = Structure.from_xtc(\"md.xtc\", \"md_topology.pdb\")"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "rmsf",
+     "kind": "method",
+     "doc": "Computes the RMSF of the alpha carbon of each residue over the models.\n\nModels are superposed on the first model and then on their mean, using the\nalpha carbons present in all models. For multi-chain structures, all protein\nchains are fitted together and their residues are joined in chain order.\n\nParameters\n----------\npasses : int, optional\n    Number of times the models are superposed on their mean. Defaults to 1.\n    The app uses 2.\n\nReturns\n-------\nnp.ndarray\n    RMSF in \u00c5, one value per residue. A residue with no alpha\n    carbon in some model has the value NaN.\n\nRaises\n------\nValueError\n    If ``passes`` is less than 1, if there are fewer than two models, if the\n    models differ in their protein chains or residue counts, or if fewer than\n    three alpha carbons are present in every model.\nAssertionError\n    If a model has a chain that is not a protein.",
+     "inherited_from": null,
+     "inherited_from_ref": null,
+     "source": {
+      "file": "openprotein/molecules/structure.py",
+      "line": 230,
+      "end": 288
+     },
+     "signature": "(passes=1)",
+     "returns": "npt.NDArray[np.float64]",
+     "returns_parts": [
+      {
+       "text": "npt.NDArray[np.float64]"
+      }
+     ],
+     "parsed": [
+      {
+       "kind": "text",
+       "text": "Computes the RMSF of the alpha carbon of each residue over the models.\n\nModels are superposed on the first model and then on their mean, using the\nalpha carbons present in all models. For multi-chain structures, all protein\nchains are fitted together and their residues are joined in chain order."
+      },
+      {
+       "kind": "parameters",
+       "items": [
+        {
+         "name": "passes",
+         "type": "int",
+         "type_parts": [
+          {
+           "text": "int"
+          }
+         ],
+         "default": "1",
+         "text": "Number of times the models are superposed on their mean. Defaults to 1.\nThe app uses 2."
+        }
+       ]
+      },
+      {
+       "kind": "returns",
+       "items": [
+        {
+         "name": null,
+         "type": "np.ndarray",
+         "type_parts": [
+          {
+           "text": "np.ndarray"
+          }
+         ],
+         "text": "RMSF in \u00c5, one value per residue. A residue with no alpha\ncarbon in some model has the value NaN."
+        }
+       ]
+      },
+      {
+       "kind": "raises",
+       "items": [
+        {
+         "name": null,
+         "type": "ValueError",
+         "type_parts": [
+          {
+           "text": "ValueError"
+          }
+         ],
+         "default": null,
+         "text": "If ``passes`` is less than 1, if there are fewer than two models, if the\nmodels differ in their protein chains or residue counts, or if fewer than\nthree alpha carbons are present in every model."
+        },
+        {
+         "name": null,
+         "type": "AssertionError",
+         "type_parts": [
+          {
+           "text": "AssertionError"
+          }
+         ],
+         "default": null,
+         "text": "If a model has a chain that is not a protein."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "phi_psi",
+     "kind": "method",
+     "doc": "Computes the backbone phi and psi angles of each residue in every model.\n\nTo compute the phi/psi angle, the N, CA and C atoms of the residue and the\nneighboring residue must be in the same chain, and at most max_bond \u00c5 between\nthe C and the N atom. Residues of protein chains are joined in chain order.\n\nParameters\n----------\nmax_bond : float\n    Longest distance in \u00c5 between the C and N atoms of neighbouring residues\n    that is read as a peptide bond. Defaults to 2. The app uses 2.\n\nReturns\n-------\nnp.ndarray\n    Angles in degrees, with shape (models, residues, 2). The last axis holds\n    phi and psi. An angle that is not defined has the value NaN.\n\nRaises\n------\nValueError\n    If the models differ in their protein chains or residue counts.\nAssertionError\n    If a model has a chain that is not a protein.",
+     "inherited_from": null,
+     "inherited_from_ref": null,
+     "source": {
+      "file": "openprotein/molecules/structure.py",
+      "line": 290,
+      "end": 336
+     },
+     "signature": "(max_bond=2.0)",
+     "returns": "npt.NDArray[np.float64]",
+     "returns_parts": [
+      {
+       "text": "npt.NDArray[np.float64]"
+      }
+     ],
+     "parsed": [
+      {
+       "kind": "text",
+       "text": "Computes the backbone phi and psi angles of each residue in every model.\n\nTo compute the phi/psi angle, the N, CA and C atoms of the residue and the\nneighboring residue must be in the same chain, and at most max_bond \u00c5 between\nthe C and the N atom. Residues of protein chains are joined in chain order."
+      },
+      {
+       "kind": "parameters",
+       "items": [
+        {
+         "name": "max_bond",
+         "type": "float",
+         "type_parts": [
+          {
+           "text": "float"
+          }
+         ],
+         "default": "2.0",
+         "text": "Longest distance in \u00c5 between the C and N atoms of neighbouring residues\nthat is read as a peptide bond. Defaults to 2. The app uses 2."
+        }
+       ]
+      },
+      {
+       "kind": "returns",
+       "items": [
+        {
+         "name": null,
+         "type": "np.ndarray",
+         "type_parts": [
+          {
+           "text": "np.ndarray"
+          }
+         ],
+         "text": "Angles in degrees, with shape (models, residues, 2). The last axis holds\nphi and psi. An angle that is not defined has the value NaN."
+        }
+       ]
+      },
+      {
+       "kind": "raises",
+       "items": [
+        {
+         "name": null,
+         "type": "ValueError",
+         "type_parts": [
+          {
+           "text": "ValueError"
+          }
+         ],
+         "default": null,
+         "text": "If the models differ in their protein chains or residue counts."
+        },
+        {
+         "name": null,
+         "type": "AssertionError",
+         "type_parts": [
+          {
+           "text": "AssertionError"
+          }
+         ],
+         "default": null,
+         "text": "If a model has a chain that is not a protein."
         }
        ]
       }
@@ -3102,12 +3383,12 @@
  ],
  "sdk": {
   "package": "openprotein-python",
-  "version": "0.18.2"
+  "version": "0.20.0"
  },
  "source": {
   "repository": "https://github.com/OpenProteinAI/openprotein-python",
-  "ref": "8a1da23492b02037001b1636807185dc72951c8f",
-  "tag": "v0.18.2"
+  "ref": "a2d2b483d039da0e0a1f3f88612c861c45db28c0",
+  "tag": "v0.20.0"
  },
  "generator": "scripts/pyapi + griffe 2.2.0"
 }

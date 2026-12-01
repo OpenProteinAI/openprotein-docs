@@ -5,6 +5,7 @@
   "pages": [
     "plm",
     "user-models",
-    "structure"
+    "structure",
+    "structure-ensemble"
   ]
 }

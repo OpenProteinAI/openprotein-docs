@@ -80,6 +80,7 @@ SUPERSEDED_MODEL_CARDS = {
         "Model",
         "ProteinLanguageModel",
         "StructurePredictionModel",
+        "StructureEnsemblePredictionModel",
         "StructureGenerativeModel",
     }
 } | {"openprotein.models.svd.SVDRecord"}
@@ -288,6 +289,7 @@ class RefreshContentTests(unittest.TestCase):
                 # Regrouped by base model: these headings were retired or re-levelled.
                 restructured = {
                     ("PoET", 2),
+                    ("Ensembles", 2),
                     ("Results", 4),
                 }
                 for heading in set(old_headings):
@@ -463,11 +465,6 @@ class RefreshContentTests(unittest.TestCase):
                             ).extend(additions[name])
                         if name == "openprotein.jobs.Job":
                             expected["options"]["undoc-members"] = True
-                        # Accessors of the catalogue's excluded models.
-                        if name == "openprotein.models.ModelsAPI":
-                            expected["options"]["exclude-members"] = self.entries[name][
-                                1
-                            ]["options"]["exclude-members"]
                         if name == "openprotein.data.DataAPI":
                             expected["options"]["exclude-members"].extend(
                                 ["msa", "prompts"]

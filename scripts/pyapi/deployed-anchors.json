@@ -3467,6 +3467,26 @@
     ],
     [
       "models",
+      "openprotein.models.Gibbs"
+    ],
+    [
+      "models",
+      "openprotein.models.Gibbs.fold"
+    ],
+    [
+      "models",
+      "openprotein.models.Gibbs.metadata"
+    ],
+    [
+      "models",
+      "openprotein.models.Gibbs.methods"
+    ],
+    [
+      "models",
+      "openprotein.models.Gibbs.params_schema"
+    ],
+    [
+      "models",
       "openprotein.models.IndelScoreFuture"
     ],
     [
@@ -4027,7 +4047,19 @@
     ],
     [
       "models",
+      "openprotein.models.ModelsAPI.alphaflow_md_base_v1"
+    ],
+    [
+      "models",
+      "openprotein.models.ModelsAPI.alphaflow_md_distilled_v1"
+    ],
+    [
+      "models",
       "openprotein.models.ModelsAPI.alphafold2"
+    ],
+    [
+      "models",
+      "openprotein.models.ModelsAPI.bioemu_v1_1"
     ],
     [
       "models",
@@ -4131,6 +4163,14 @@
     ],
     [
       "models",
+      "openprotein.models.ModelsAPI.esmflow_md_base_v1"
+    ],
+    [
+      "models",
+      "openprotein.models.ModelsAPI.esmflow_md_distilled_v1"
+    ],
+    [
+      "models",
       "openprotein.models.ModelsAPI.esmfold"
     ],
     [
@@ -4148,6 +4188,10 @@
     [
       "models",
       "openprotein.models.ModelsAPI.get_model"
+    ],
+    [
+      "models",
+      "openprotein.models.ModelsAPI.gibbs"
     ],
     [
       "models",
@@ -5348,6 +5392,26 @@
     [
       "models",
       "openprotein.models.StructureDesignFuture.wait_until_done"
+    ],
+    [
+      "models",
+      "openprotein.models.StructureEnsemblePredictionModel"
+    ],
+    [
+      "models",
+      "openprotein.models.StructureEnsemblePredictionModel.fold"
+    ],
+    [
+      "models",
+      "openprotein.models.StructureEnsemblePredictionModel.metadata"
+    ],
+    [
+      "models",
+      "openprotein.models.StructureEnsemblePredictionModel.methods"
+    ],
+    [
+      "models",
+      "openprotein.models.StructureEnsemblePredictionModel.params_schema"
     ],
     [
       "models",

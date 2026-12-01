@@ -18,6 +18,7 @@ SHARED_BASES = (
     "Model",
     "ProteinLanguageModel",
     "StructurePredictionModel",
+    "StructureEnsemblePredictionModel",
     "StructureGenerativeModel",
 )
 FIT_VERBS = ("fit_svd", "fit_umap", "fit_gp")

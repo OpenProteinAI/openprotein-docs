@@ -6,6 +6,12 @@
     ]
   },
   {
+    "model": "Gibbs",
+    "models": [
+      "gibbs"
+    ]
+  },
+  {
     "model": "Boltz-2",
     "models": [
       "boltz-2"
@@ -32,6 +38,26 @@
     "models": [
       "proteinmpnn",
       "solublempnn"
+    ]
+  },
+  {
+    "model": "AlphaFlow-MD",
+    "models": [
+      "alphaflow-md-base-v1",
+      "alphaflow-md-distilled-v1"
+    ]
+  },
+  {
+    "model": "ESMFlow-MD",
+    "models": [
+      "esmflow-md-base-v1",
+      "esmflow-md-distilled-v1"
+    ]
+  },
+  {
+    "model": "BioEmu-v1.1",
+    "models": [
+      "bioemu-v1-1"
     ]
   },
   {

@@ -12,7 +12,7 @@
      "models"
     ],
     "summary": "List models",
-    "description": "Model ids, or full cards with verbose=true.\n\nA system model's id is its slug and a fitted model's is `{type}/{id}`, so\neach one is the model's URL under /models.\nCards come in `sort_by` order; mine is paginated after filtering and sorting.\nX-Total-Count counts the filtered fitted models before pagination.",
+    "description": "Model ids, or full cards with verbose=true.\n\nA system model's id is its slug and a fitted model's is `{type}/{id}`, so\neach one is the model's URL under /models.\nCards come in `sort_by` order, paginated after filtering and sorting.\nX-Total-Count counts the filtered models before pagination.",
     "operationId": "list_models_api_v1_models_get",
     "security": [
      {
@@ -55,6 +55,35 @@
        ],
        "title": "Type"
       }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "enum": [
+           "PENDING",
+           "RETRYING",
+           "RUNNING",
+           "SUCCESS",
+           "FAILURE",
+           "CANCELED"
+          ],
+          "type": "string"
+         }
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Fit status of a user-trained model. Repeatable. System models are listed whatever it is.",
+       "title": "Status"
+      },
+      "description": "Fit status of a user-trained model. Repeatable. System models are listed whatever it is."
      },
      {
       "name": "path",
@@ -307,6 +336,7 @@
        "title": "Model Id",
        "enum": [
         "poet-2",
+        "gibbs",
         "boltz-2",
         "rfdiffusion",
         "esm2_t33_650M_UR50D",
@@ -316,6 +346,11 @@
         "esm2_t6_8M_UR50D",
         "proteinmpnn",
         "solublempnn",
+        "alphaflow-md-base-v1",
+        "alphaflow-md-distilled-v1",
+        "esmflow-md-base-v1",
+        "esmflow-md-distilled-v1",
+        "bioemu-v1-1",
         "opendde",
         "opendde-abag",
         "esm-if1",
@@ -422,6 +457,7 @@
        "title": "Model Id",
        "enum": [
         "poet-2",
+        "gibbs",
         "boltz-2",
         "rfdiffusion",
         "esm2_t33_650M_UR50D",
@@ -431,6 +467,11 @@
         "esm2_t6_8M_UR50D",
         "proteinmpnn",
         "solublempnn",
+        "alphaflow-md-base-v1",
+        "alphaflow-md-distilled-v1",
+        "esmflow-md-base-v1",
+        "esmflow-md-distilled-v1",
+        "bioemu-v1-1",
         "opendde",
         "opendde-abag",
         "esm-if1",
@@ -1203,6 +1244,53 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/Poet2GenerateSequencesRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/models/gibbs/batch/structures": {
+   "post": {
+    "tags": [
+     "Gibbs"
+    ],
+    "summary": "Gibbs: Batch structures",
+    "description": "Sample an ensemble per reference.\n\n`structures` holds one multi-model mmCIF per reference, the sampled\nconformations as its models.\n\n**Gibbs.** Gibbs is an all-atom generative foundation model for sampling protein conformational ensembles. It supports monomers and multimers, enables temperature-conditioned generation, and supports constraint-conditioned ensemble generation, preserving specified structural regions while sampling conformational variability in unconstrained regions. Gibbs requires a reference structure as input.\n\n- Outputs: `structures` (default)\n- Inputs: protein (multichain)\n- Max sequence length: 1500\n- Model card: `GET /api/v1/models/gibbs`\n- Request schema: `GET /api/v1/models/gibbs/batch/structures/params`",
+    "operationId": "run_gibbs_batch_structures",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GibbsBatchStructuresRequest"
        }
       }
      }
@@ -2420,7 +2508,7 @@
      }
     ],
     "requestBody": {
-     "required": true,
+     "required": false,
      "content": {
       "application/json": {
        "schema": {
@@ -2608,11 +2696,246 @@
      }
     ],
     "requestBody": {
-     "required": true,
+     "required": false,
      "content": {
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/SolublempnnGenerateSequencesRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/models/alphaflow-md-base-v1/batch/structures": {
+   "post": {
+    "tags": [
+     "AlphaFlow-MD"
+    ],
+    "summary": "AlphaFlow-MD: Batch structures",
+    "description": "Sample an ensemble per complex.\n\n`structures` holds one multi-model mmCIF per complex, the sampled\nconformations as its models.\n\n**AlphaFlow-MD.** AlphaFlow-MD is an AlphaFold2-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nIt takes a protein sequence and its multiple sequence alignment (MSA), with the option to include a structural template passed as reference_structures, one PDB per complex, and samples conformations that capture protein dynamics.\n\n- Outputs: `structures` (default), `plddt`, `confidence`\n- Inputs: protein\n- Max sequence length: 725\n- Paper: [AlphaFold Meets Flow Matching for Generating Protein Ensembles](https://www.doi.org/10.48550/arXiv.2402.04845)\n- Model card: `GET /api/v1/models/alphaflow-md-base-v1`\n- Request schema: `GET /api/v1/models/alphaflow-md-base-v1/batch/structures/params`",
+    "operationId": "run_alphaflow_md_base_v1_batch_structures",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AlphaflowMdBaseV1BatchStructuresRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/models/alphaflow-md-distilled-v1/batch/structures": {
+   "post": {
+    "tags": [
+     "AlphaFlow-MD"
+    ],
+    "summary": "AlphaFlow-MD (distilled): Batch structures",
+    "description": "Sample an ensemble per complex.\n\n`structures` holds one multi-model mmCIF per complex, the sampled\nconformations as its models.\n\n**AlphaFlow-MD (distilled).** AlphaFlow-MD is an AlphaFold2-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nAlphaFlow-MD distilled to a single integration step, so each conformation costs one forward pass instead of steps of them, at some cost in ensemble spread. It takes a protein sequence and its multiple sequence alignment (MSA), with the option to include a structural template passed as reference_structures, one PDB per complex.\n\n- Outputs: `structures` (default), `plddt`, `confidence`\n- Inputs: protein\n- Max sequence length: 725\n- Paper: [AlphaFold Meets Flow Matching for Generating Protein Ensembles](https://www.doi.org/10.48550/arXiv.2402.04845)\n- Model card: `GET /api/v1/models/alphaflow-md-distilled-v1`\n- Request schema: `GET /api/v1/models/alphaflow-md-distilled-v1/batch/structures/params`",
+    "operationId": "run_alphaflow_md_distilled_v1_batch_structures",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AlphaflowMdDistilledV1BatchStructuresRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/models/esmflow-md-base-v1/batch/structures": {
+   "post": {
+    "tags": [
+     "ESMFlow-MD"
+    ],
+    "summary": "ESMFlow-MD: Batch structures",
+    "description": "Sample an ensemble per complex.\n\n`structures` holds one multi-model mmCIF per complex, the sampled\nconformations as its models.\n\n**ESMFlow-MD.** ESMFlow-MD is an ESMFold-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nIt folds through a protein language model rather than an alignment, so it takes a protein sequence alone and needs no MSA search, with the option to include a structural template passed as reference_structures, one PDB per complex.\n\n- Outputs: `structures` (default), `plddt`, `confidence`\n- Inputs: protein\n- Max sequence length: 725\n- Paper: [AlphaFold Meets Flow Matching for Generating Protein Ensembles](https://www.doi.org/10.48550/arXiv.2402.04845)\n- Model card: `GET /api/v1/models/esmflow-md-base-v1`\n- Request schema: `GET /api/v1/models/esmflow-md-base-v1/batch/structures/params`",
+    "operationId": "run_esmflow_md_base_v1_batch_structures",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EsmflowMdBaseV1BatchStructuresRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/models/esmflow-md-distilled-v1/batch/structures": {
+   "post": {
+    "tags": [
+     "ESMFlow-MD"
+    ],
+    "summary": "ESMFlow-MD (distilled): Batch structures",
+    "description": "Sample an ensemble per complex.\n\n`structures` holds one multi-model mmCIF per complex, the sampled\nconformations as its models.\n\n**ESMFlow-MD (distilled).** ESMFlow-MD is an ESMFold-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nESMFlow-MD distilled to a single integration step, so each conformation costs one forward pass instead of steps of them, at some cost in ensemble spread. It folds through a protein language model rather than an alignment, so it takes a protein sequence alone and needs no MSA search, with the option to include a structural template passed as reference_structures, one PDB per complex.\n\n- Outputs: `structures` (default), `plddt`, `confidence`\n- Inputs: protein\n- Max sequence length: 725\n- Paper: [AlphaFold Meets Flow Matching for Generating Protein Ensembles](https://www.doi.org/10.48550/arXiv.2402.04845)\n- Model card: `GET /api/v1/models/esmflow-md-distilled-v1`\n- Request schema: `GET /api/v1/models/esmflow-md-distilled-v1/batch/structures/params`",
+    "operationId": "run_esmflow_md_distilled_v1_batch_structures",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EsmflowMdDistilledV1BatchStructuresRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/models/bioemu-v1-1/batch/structures": {
+   "post": {
+    "tags": [
+     "BioEmu-v1.1"
+    ],
+    "summary": "BioEmu-v1.1: Batch structures",
+    "description": "Sample an ensemble per complex.\n\n`structures` holds one multi-model mmCIF per complex, the sampled\nconformations as its models. All complexes use one MSA or none.\n\n**BioEmu-v1.1.** BioEmu samples the approximate equilibrium ensemble of a protein monomer from its sequence and an alignment, rather than predicting a single structure. This variant carries the weights from the Science paper and is the authors' default.\n\n- Outputs: `structures` (default)\n- Inputs: protein\n- Max sequence length: 600\n- Paper: [Scalable emulation of protein equilibrium ensembles with generative deep learning](https://www.doi.org/10.1126/science.adv9817)\n- Model card: `GET /api/v1/models/bioemu-v1-1`\n- Request schema: `GET /api/v1/models/bioemu-v1-1/batch/structures/params`",
+    "operationId": "run_bioemu_v1_1_batch_structures",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BioemuV11BatchStructuresRequest"
        }
       }
      }
@@ -2843,7 +3166,7 @@
      }
     ],
     "requestBody": {
-     "required": true,
+     "required": false,
      "content": {
       "application/json": {
        "schema": {
@@ -4010,7 +4333,7 @@
      "ESMFold"
     ],
     "summary": "ESMFold: Batch structures",
-    "description": "Predict all-atom structure.\n\nArtifacts are the complex in mmCIF, chains named as requested and ordered\nby id; pLDDT at CA and the predicted aligned error over every residue in\nrequest order, NaN where ESMFold places no atoms; and a confidence summary\nwith pTM and interface PAE.\n\n**ESMFold.** esmfold_v1 model with 690M parameters, running on top of esm2_t36_3B_UR50D with 3B parameters.\n\n- Outputs: `structures` (default), `plddt`, `pae`, `confidence`\n- Inputs: protein (multichain)\n- Max sequence length: 1024\n- Paper: [Evolutionary-scale prediction of atomic level protein structure with a language model](https://www.doi.org/10.1126/science.ade2574)\n- Model card: `GET /api/v1/models/esmfold`\n- Request schema: `GET /api/v1/models/esmfold/batch/structures/params`",
+    "description": "Predict all-atom structure.\n\n**ESMFold.** esmfold_v1 model with 690M parameters, running on top of esm2_t36_3B_UR50D with 3B parameters.\n\n- Outputs: `structures` (default), `pae`, `ipae`\n- Inputs: protein (multichain)\n- Max sequence length: 1024\n- Paper: [Evolutionary-scale prediction of atomic level protein structure with a language model](https://www.doi.org/10.1126/science.ade2574)\n- Model card: `GET /api/v1/models/esmfold`\n- Request schema: `GET /api/v1/models/esmfold/batch/structures/params`",
     "operationId": "run_esmfold_batch_structures",
     "security": [
      {
@@ -7651,6 +7974,17 @@
       ],
       "title": "Progress Message"
      },
+     "unit_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit Count"
+     },
      "failure_message": {
       "anyOf": [
        {
@@ -7674,39 +8008,6 @@
       ],
       "title": "Args"
      },
-     "provider_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Provider Id"
-     },
-     "path": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Path"
-     },
-     "version": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Version"
-     },
      "metadata": {
       "anyOf": [
        {
@@ -7718,42 +8019,6 @@
        }
       ],
       "title": "Metadata"
-     },
-     "unit_count": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Unit Count"
-     },
-     "units_digest": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Units Digest"
-     },
-     "outputs": {
-      "anyOf": [
-       {
-        "items": {
-         "type": "string"
-        },
-        "type": "array"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Outputs"
      }
     },
     "type": "object",
@@ -8166,6 +8431,26 @@
        }
       ],
       "title": "Created At"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "PENDING",
+         "RETRYING",
+         "RUNNING",
+         "SUCCESS",
+         "FAILURE",
+         "CANCELED"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status",
+      "description": "Status of a user-trained model's fit; null for system models."
      },
      "spec": {
       "anyOf": [
@@ -9050,6 +9335,11 @@
       ],
       "default": null,
       "description": "Scoring always reads the CLM decoder."
+     },
+     "include_gaps": {
+      "default": false,
+      "description": "Include gap substitutions and scan gap positions.",
+      "type": "boolean"
      }
     },
     "required": [
@@ -9205,6 +9495,19 @@
       "default": null,
       "description": "Query, or queries, to sample against; each query takes num_samples. A sample spans its query, so max_length does not apply."
      },
+     "design_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of an RFdiffusion or BoltzGen design job whose structures are the queries, in place of query_id. The job runs once the design has finished."
+     },
      "use_query_structure_in_decoder": {
       "default": true,
       "description": "Give the decoder the query's structure alongside each sequence. Ignored without a query.",
@@ -9242,6 +9545,114 @@
       "description": "How replicate likelihoods combine; null is arithmetic."
      }
     },
+    "type": "object"
+   },
+   "GibbsBatchStructuresRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "reference_structures": {
+      "description": "References to sample an ensemble of, one ensemble each.",
+      "items": {
+       "$ref": "#/components/schemas/GibbsBatchStructuresRequestGibbsReference"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "num_samples": {
+      "default": 1,
+      "description": "Conformations to sample per reference.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "temperature": {
+      "default": 300,
+      "description": "Sampling temperature in Kelvin.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "random_seed": {
+      "anyOf": [
+       {
+        "maximum": 2147483647,
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Random seed. Not used yet by this model, so runs are not reproducible."
+     }
+    },
+    "required": [
+     "reference_structures"
+    ],
+    "type": "object"
+   },
+   "GibbsBatchStructuresRequestGibbsReference": {
+    "additionalProperties": false,
+    "properties": {
+     "structure_file": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Reference structure as PDB or mmCIF text; give this or job_id."
+     },
+     "job_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A structure prediction job of yours to take the reference from, which must predict one structure; give this or structure_file."
+     },
+     "prompt_id": {
+      "description": "PoET-2 prompt the ensemble embedding is built from.",
+      "format": "uuid",
+      "type": "string"
+     },
+     "constraint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "PDB or mmCIF text of the part of the reference held fixed while the rest is sampled."
+     },
+     "temperature": {
+      "anyOf": [
+       {
+        "minimum": 1,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Temperature in Kelvin for this reference; null uses the request's temperature."
+     }
+    },
+    "required": [
+     "prompt_id"
+    ],
     "type": "object"
    },
    "Boltz2BatchStructuresRequest": {
@@ -10695,9 +11106,26 @@
          "type": "string"
         },
         "type": "array"
+       },
+       {
+        "type": "null"
        }
       ],
-      "description": "ID of the structure query to design for, or a list of them. A list designs num_samples sequences for each, query by query."
+      "default": null,
+      "description": "ID of the structure query to design for, or a list of them. A list designs num_samples sequences for each, query by query. Pass this or design_id."
+     },
+     "design_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of an RFdiffusion or BoltzGen design job to design for, in place of query_id. Each designed structure is one query, and the job runs once the design has finished."
      },
      "num_samples": {
       "default": 100,
@@ -10951,9 +11379,6 @@
       "description": "Random seed; the sample at overall position p draws with seed + p. Null for a random seed."
      }
     },
-    "required": [
-     "query_id"
-    ],
     "type": "object"
    },
    "SolublempnnBatchLoglikelihoodRequest": {
@@ -11144,9 +11569,26 @@
          "type": "string"
         },
         "type": "array"
+       },
+       {
+        "type": "null"
        }
       ],
-      "description": "ID of the structure query to design for, or a list of them. A list designs num_samples sequences for each, query by query."
+      "default": null,
+      "description": "ID of the structure query to design for, or a list of them. A list designs num_samples sequences for each, query by query. Pass this or design_id."
+     },
+     "design_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of an RFdiffusion or BoltzGen design job to design for, in place of query_id. Each designed structure is one query, and the job runs once the design has finished."
      },
      "num_samples": {
       "default": 100,
@@ -11400,8 +11842,737 @@
       "description": "Random seed; the sample at overall position p draws with seed + p. Null for a random seed."
      }
     },
+    "type": "object"
+   },
+   "AlphaflowMdBaseV1BatchStructuresRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "complexes": {
+      "description": "Protein chains to sample, one per complex; every protein names an MSA, the same one in every complex.",
+      "items": {
+       "items": {
+        "$ref": "#/components/schemas/AlphaflowMdBaseV1BatchStructuresRequestMsaRequiredChain"
+       },
+       "type": "array"
+      },
+      "type": "array"
+     },
+     "reference_structures": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/AlphaflowMdBaseV1BatchStructuresRequestFlowReference"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Reference structures to use as templates, one per complex in complex order; null samples without a reference."
+     },
+     "num_samples": {
+      "default": 1,
+      "description": "Conformations to sample per complex.",
+      "maximum": 250,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "num_steps": {
+      "default": 10,
+      "description": "Number of flow steps.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "tmax": {
+      "default": 1,
+      "description": "Noise level the flow starts from, in (0, 1].",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "type": "number"
+     },
+     "msa_subsample": {
+      "anyOf": [
+       {
+        "minimum": 2,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Caps the MSA depth the model reads; null keeps the checkpoint's default."
+     },
+     "self_cond": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Feed each step's prediction back in as the next step's input; null uses the checkpoint's default."
+     },
+     "resample": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Redraw the MSA clusters for each conformation; null uses the checkpoint's default."
+     },
+     "random_seed": {
+      "anyOf": [
+       {
+        "maximum": 2147483647,
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Random seed; null for a random seed."
+     }
+    },
     "required": [
-     "query_id"
+     "complexes"
+    ],
+    "type": "object"
+   },
+   "AlphaflowMdBaseV1BatchStructuresRequestFlowReference": {
+    "additionalProperties": false,
+    "properties": {
+     "structure_file": {
+      "description": "Reference structure as PDB text.",
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "structure_file"
+    ],
+    "type": "object"
+   },
+   "AlphaflowMdBaseV1BatchStructuresRequestMsaRequiredChain": {
+    "additionalProperties": false,
+    "properties": {
+     "protein": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AlphaflowMdBaseV1BatchStructuresRequestMsaRequiredProtein"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     }
+    },
+    "type": "object"
+   },
+   "AlphaflowMdBaseV1BatchStructuresRequestMsaRequiredProtein": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      ],
+      "description": "Unique chain identifier(s); a list for identical chains."
+     },
+     "sequence": {
+      "type": "string"
+     },
+     "msa_id": {
+      "format": "uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "sequence",
+     "msa_id"
+    ],
+    "type": "object"
+   },
+   "AlphaflowMdDistilledV1BatchStructuresRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "complexes": {
+      "description": "Protein chains to sample, one per complex; every protein names an MSA, the same one in every complex.",
+      "items": {
+       "items": {
+        "$ref": "#/components/schemas/AlphaflowMdDistilledV1BatchStructuresRequestMsaRequiredChain"
+       },
+       "type": "array"
+      },
+      "type": "array"
+     },
+     "reference_structures": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/AlphaflowMdDistilledV1BatchStructuresRequestFlowReference"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Reference structures to use as templates, one per complex in complex order; null samples without a reference."
+     },
+     "num_samples": {
+      "default": 1,
+      "description": "Conformations to sample per complex.",
+      "maximum": 250,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "num_steps": {
+      "default": 10,
+      "description": "Number of flow steps.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "tmax": {
+      "default": 1,
+      "description": "Noise level the flow starts from, in (0, 1].",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "type": "number"
+     },
+     "msa_subsample": {
+      "anyOf": [
+       {
+        "minimum": 2,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Caps the MSA depth the model reads; null keeps the checkpoint's default."
+     },
+     "self_cond": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Feed each step's prediction back in as the next step's input; null uses the checkpoint's default."
+     },
+     "resample": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Redraw the MSA clusters for each conformation; null uses the checkpoint's default."
+     },
+     "random_seed": {
+      "anyOf": [
+       {
+        "maximum": 2147483647,
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Random seed; null for a random seed."
+     }
+    },
+    "required": [
+     "complexes"
+    ],
+    "type": "object"
+   },
+   "AlphaflowMdDistilledV1BatchStructuresRequestFlowReference": {
+    "additionalProperties": false,
+    "properties": {
+     "structure_file": {
+      "description": "Reference structure as PDB text.",
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "structure_file"
+    ],
+    "type": "object"
+   },
+   "AlphaflowMdDistilledV1BatchStructuresRequestMsaRequiredChain": {
+    "additionalProperties": false,
+    "properties": {
+     "protein": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AlphaflowMdDistilledV1BatchStructuresRequestMsaRequiredProtein"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     }
+    },
+    "type": "object"
+   },
+   "AlphaflowMdDistilledV1BatchStructuresRequestMsaRequiredProtein": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      ],
+      "description": "Unique chain identifier(s); a list for identical chains."
+     },
+     "sequence": {
+      "type": "string"
+     },
+     "msa_id": {
+      "format": "uuid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "sequence",
+     "msa_id"
+    ],
+    "type": "object"
+   },
+   "EsmflowMdBaseV1BatchStructuresRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "complexes": {
+      "description": "Protein chains to sample, one per complex.",
+      "items": {
+       "items": {
+        "$ref": "#/components/schemas/EsmflowMdBaseV1BatchStructuresRequestProteinChain"
+       },
+       "type": "array"
+      },
+      "type": "array"
+     },
+     "reference_structures": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/EsmflowMdBaseV1BatchStructuresRequestFlowReference"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Reference structures to use as templates, one per complex in complex order; null samples without a reference."
+     },
+     "num_samples": {
+      "default": 1,
+      "description": "Conformations to sample per complex.",
+      "maximum": 250,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "num_steps": {
+      "default": 10,
+      "description": "Number of flow steps.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "tmax": {
+      "default": 1,
+      "description": "Noise level the flow starts from, in (0, 1].",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "type": "number"
+     },
+     "self_cond": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Feed each step's prediction back in as the next step's input; null uses the checkpoint's default."
+     },
+     "random_seed": {
+      "anyOf": [
+       {
+        "maximum": 2147483647,
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Random seed; null for a random seed."
+     }
+    },
+    "required": [
+     "complexes"
+    ],
+    "type": "object"
+   },
+   "EsmflowMdBaseV1BatchStructuresRequestFlowReference": {
+    "additionalProperties": false,
+    "properties": {
+     "structure_file": {
+      "description": "Reference structure as PDB text.",
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "structure_file"
+    ],
+    "type": "object"
+   },
+   "EsmflowMdBaseV1BatchStructuresRequestProtein": {
+    "additionalProperties": false,
+    "description": "Protein chain to fold.",
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      ],
+      "description": "Unique chain identifier(s); a list for identical chains."
+     },
+     "sequence": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "sequence"
+    ],
+    "type": "object"
+   },
+   "EsmflowMdBaseV1BatchStructuresRequestProteinChain": {
+    "additionalProperties": false,
+    "description": "A protein-only chain (no MSA).",
+    "properties": {
+     "protein": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EsmflowMdBaseV1BatchStructuresRequestProtein"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     }
+    },
+    "type": "object"
+   },
+   "EsmflowMdDistilledV1BatchStructuresRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "complexes": {
+      "description": "Protein chains to sample, one per complex.",
+      "items": {
+       "items": {
+        "$ref": "#/components/schemas/EsmflowMdDistilledV1BatchStructuresRequestProteinChain"
+       },
+       "type": "array"
+      },
+      "type": "array"
+     },
+     "reference_structures": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/EsmflowMdDistilledV1BatchStructuresRequestFlowReference"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Reference structures to use as templates, one per complex in complex order; null samples without a reference."
+     },
+     "num_samples": {
+      "default": 1,
+      "description": "Conformations to sample per complex.",
+      "maximum": 250,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "num_steps": {
+      "default": 10,
+      "description": "Number of flow steps.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "tmax": {
+      "default": 1,
+      "description": "Noise level the flow starts from, in (0, 1].",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "type": "number"
+     },
+     "self_cond": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Feed each step's prediction back in as the next step's input; null uses the checkpoint's default."
+     },
+     "random_seed": {
+      "anyOf": [
+       {
+        "maximum": 2147483647,
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Random seed; null for a random seed."
+     }
+    },
+    "required": [
+     "complexes"
+    ],
+    "type": "object"
+   },
+   "EsmflowMdDistilledV1BatchStructuresRequestFlowReference": {
+    "additionalProperties": false,
+    "properties": {
+     "structure_file": {
+      "description": "Reference structure as PDB text.",
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "structure_file"
+    ],
+    "type": "object"
+   },
+   "EsmflowMdDistilledV1BatchStructuresRequestProtein": {
+    "additionalProperties": false,
+    "description": "Protein chain to fold.",
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      ],
+      "description": "Unique chain identifier(s); a list for identical chains."
+     },
+     "sequence": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "sequence"
+    ],
+    "type": "object"
+   },
+   "EsmflowMdDistilledV1BatchStructuresRequestProteinChain": {
+    "additionalProperties": false,
+    "description": "A protein-only chain (no MSA).",
+    "properties": {
+     "protein": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EsmflowMdDistilledV1BatchStructuresRequestProtein"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     }
+    },
+    "type": "object"
+   },
+   "BioemuV11BatchStructuresRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "complexes": {
+      "description": "Protein chains to sample, one per complex; every protein names the same MSA, or none does.",
+      "items": {
+       "items": {
+        "$ref": "#/components/schemas/BioemuV11BatchStructuresRequestMsaProteinChain"
+       },
+       "type": "array"
+      },
+      "type": "array"
+     },
+     "num_samples": {
+      "default": 1,
+      "description": "Conformations to sample per complex.",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "denoiser": {
+      "default": "dpm",
+      "description": "Sampler for the reverse diffusion.",
+      "enum": [
+       "dpm",
+       "heun",
+       "physical"
+      ],
+      "type": "string"
+     },
+     "filter_samples": {
+      "default": true,
+      "description": "Drop samples that fail BioEmu's physicality checks, so a complex can come back with fewer models.",
+      "type": "boolean"
+     },
+     "random_seed": {
+      "anyOf": [
+       {
+        "maximum": 2147483647,
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Random seed; null for a random seed."
+     }
+    },
+    "required": [
+     "complexes"
+    ],
+    "type": "object"
+   },
+   "BioemuV11BatchStructuresRequestMsaProteinChain": {
+    "additionalProperties": false,
+    "description": "A protein-only chain, with an optional MSA.",
+    "properties": {
+     "protein": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BioemuV11BatchStructuresRequestProteinWithMSA"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     }
+    },
+    "type": "object"
+   },
+   "BioemuV11BatchStructuresRequestProteinWithMSA": {
+    "additionalProperties": false,
+    "description": "Protein chain to fold, with an optional MSA.",
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      ],
+      "description": "Unique chain identifier(s); a list for identical chains."
+     },
+     "sequence": {
+      "type": "string"
+     },
+     "msa_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null
+     }
+    },
+    "required": [
+     "id",
+     "sequence"
     ],
     "type": "object"
    },
@@ -12021,9 +13192,30 @@
     "additionalProperties": false,
     "properties": {
      "query_id": {
-      "description": "ID of a query (sequence or structure) to condition on.",
-      "format": "uuid",
-      "type": "string"
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the structure query to design for. Pass this or design_id."
+     },
+     "design_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of an RFdiffusion or BoltzGen design job to design for, in place of query_id. Each designed structure is one query, and the job runs once the design has finished."
      },
      "num_samples": {
       "default": 100,
@@ -12053,9 +13245,6 @@
       "description": "Random seed; sample i draws with seed + i. Null for a random seed."
      }
     },
-    "required": [
-     "query_id"
-    ],
     "type": "object"
    },
    "Esmc600mBatchEmbeddingsRequest": {
@@ -15210,9 +16399,9 @@
    },
    "EsmfoldBatchStructuresRequest": {
     "additionalProperties": false,
-    "description": "Protein complexes to fold, chains in output order.",
     "properties": {
      "complexes": {
+      "description": "Protein complexes to fold.",
       "items": {
        "items": {
         "$ref": "#/components/schemas/EsmfoldBatchStructuresRequestProteinChain"
@@ -15232,7 +16421,8 @@
         "type": "null"
        }
       ],
-      "default": null
+      "default": null,
+      "description": "Number of recycles; null lets the system decide."
      }
     },
     "required": [
@@ -16147,6 +17337,11 @@
       ],
       "default": null,
       "description": "ID of the prompt to condition on; null runs unconditioned."
+     },
+     "include_gaps": {
+      "default": false,
+      "description": "Include gap substitutions and scan gap positions.",
+      "type": "boolean"
      }
     },
     "required": [
@@ -16768,6 +17963,9 @@
    "name": "PoET-2"
   },
   {
+   "name": "Gibbs"
+  },
+  {
    "name": "Boltz-2"
   },
   {
@@ -16780,6 +17978,17 @@
   {
    "name": "ProteinMPNN",
    "description": "ProteinMPNN, SolubleMPNN."
+  },
+  {
+   "name": "AlphaFlow-MD",
+   "description": "AlphaFlow-MD, AlphaFlow-MD (distilled)."
+  },
+  {
+   "name": "ESMFlow-MD",
+   "description": "ESMFlow-MD, ESMFlow-MD (distilled)."
+  },
+  {
+   "name": "BioEmu-v1.1"
   },
   {
    "name": "OpenDDE",

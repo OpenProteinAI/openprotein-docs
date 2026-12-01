@@ -5,9 +5,19 @@
     "name": "PoET-2"
   },
   {
+    "model_id": "gibbs",
+    "model": "Gibbs",
+    "name": "Gibbs"
+  },
+  {
     "model_id": "boltz-2",
     "model": "Boltz-2",
     "name": "Boltz-2"
+  },
+  {
+    "model_id": "bioemu2",
+    "model": "BioEmu2",
+    "name": "BioEmu2"
   },
   {
     "model_id": "rfdiffusion",
@@ -48,6 +58,31 @@
     "model_id": "solublempnn",
     "model": "ProteinMPNN",
     "name": "SolubleMPNN"
+  },
+  {
+    "model_id": "alphaflow-md-base-v1",
+    "model": "AlphaFlow-MD",
+    "name": "AlphaFlow-MD"
+  },
+  {
+    "model_id": "alphaflow-md-distilled-v1",
+    "model": "AlphaFlow-MD",
+    "name": "AlphaFlow-MD (distilled)"
+  },
+  {
+    "model_id": "esmflow-md-base-v1",
+    "model": "ESMFlow-MD",
+    "name": "ESMFlow-MD"
+  },
+  {
+    "model_id": "esmflow-md-distilled-v1",
+    "model": "ESMFlow-MD",
+    "name": "ESMFlow-MD (distilled)"
+  },
+  {
+    "model_id": "bioemu-v1-1",
+    "model": "BioEmu-v1.1",
+    "name": "BioEmu-v1.1"
   },
   {
     "model_id": "opendde",
