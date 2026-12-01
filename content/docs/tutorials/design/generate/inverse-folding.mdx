@@ -12,7 +12,7 @@ We will use ubiquitin, PDB entry 1UBQ. This is a small, single-chain protein wit
 
 - SDK version 0.18 or later for the Python examples.
 
-- [1UBQ structure file in CIF format](https://files.rcsb.org/download/1UBQ.pdb).
+- Download the [1UBQ structure file in CIF format](https://files.rcsb.org/download/1UBQ.cif). If using the python client, note the `STRUCTURE_FILEPATH` where the file is saved. 
 
 ## Load the protein structure
 
@@ -22,14 +22,14 @@ We will start by loading chain A of 1UBQ. Keeping the original protein lets us c
   <Tab value="App">
     <Steps>
       <Step>
-        In the top navigation bar, select Tools > De novo design.
+        From the app landing page, create a new project. Click the pencil in the name bar to name it `Inverse Folding Tutorial`.
       </Step>
       <Step>
-        If you have the PDB file saved locally, click the “upload files” button above the input box, and upload 1UBQ.cif into the query.
-
-        Refer to the tutorial for  [how to create a query](https://docs.openprotein.ai/web-app/poet/prompts.html#creating-a-query) for uploading and editing a structure query.
-
-        ![OpenProtein.AI interface screenshot](/_static/tutorials/design/denovo/inverse-folding/ubiquitin-backbone-query.png)
+        From the Tools menu in the project landing page, click on **Generate** to go to the tool page. Click the pencil icon to name the job `ubiquitin_inverse_folding`.
+      </Step>
+      <Step>
+        If you have the PDB file saved locally, click the “select files” button above the input box, and upload 1UBQ.cif to the query. The sequence and structure of the query protein will be displayed. Learn more about how to create a query [here](/how-tos/dataset/build-a-query). 
+        ![OpenProtein interface screenshot](/_static/tutorials/design/denovo/inverse-folding/ubiquitin-backbone-query.png)
       </Step>
     </Steps>
   </Tab>
@@ -77,10 +77,10 @@ We will redesign all 76 positions. The sequence mask tells ProteinMPNN where to 
   <Tab value="App">
     <Steps>
       <Step>
-        Use Mask Sequence to replace the query sequence with X at every position.
+        Click on the **Mask Sequence Query** icon (shaded helix) to replace the query sequence with `X` at every position.
       </Step>
       <Step>
-        Confirm that all 76 sequence positions are masked.
+        Confirm that all 76 sequence positions in the sequence track are masked.
       </Step>
       <Step>
         Keep the structure track unmasked. Do not mask or delete the backbone. The structure track is in the third row of the sequence displayed, and unmasked residues are annotated with `S`.
@@ -91,6 +91,7 @@ We will redesign all 76 positions. The sequence mask tells ProteinMPNN where to 
         At this point, the query should contain an unknown sequence and a known structure. The [query editor documentation](https://docs.openprotein.ai/web-app/poet/prompts.html#sequence-editor-tools) describes the masking controls.
       </Step>
     </Steps>
+    ![ProteinMPNN masked query](/_static/tutorials/design/denovo/inverse-folding/ubiquitin-backbone-query-masked.png)
   </Tab>
   <Tab value="Python">
     Copy the reference, mask its sequence, and remove side-chain coordinates while retaining the backbone:
@@ -121,39 +122,41 @@ We will redesign all 76 positions. The sequence mask tells ProteinMPNN where to 
 
 ## Generate sequences with ProteinMPNN
 
-We will use a temperature of 0.1, the ProteinMPNN default, and request 10 samples. We will also set the random seed to 42 for reproducibility.
+We will use a temperature of 0.1, the ProteinMPNN default, and request 10 samples. 
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
+    We will configure the settings in the Tool Settings panel on the right. 
     <Steps>
       <Step>
-        From the Sequence Generator dropdown on the top left of the page, select the ProteinMPNN model.
-      </Step>
-      <Step>
-        Use the uploaded backbone as the structural input.
+        From the **Sequence generator** dropdown, select the **ProteinMPNN** model.
       </Step>
       <Step>
         Fill in the Number of sequences to generate. Here, we will use the default of 10.
       </Step>
       <Step>
+        Toggle the **Structure generator** button off.
+      </Step>
+      <Step>
         Click Next to go to Step 2: Sampling Settings.
       </Step>
       <Step>
-        Edit the Backbone noise (Å) and Temperature fields to your desired settings. The backbone noise controls the standard deviation of Gaussian noise added to the backbone atoms. Temperature controls the randomness in amino acid selection at each step. Here, we will use the default parameters: set the Backbone noise to 0 and Temperature to 0.1.
+        Under **Sampling Settings**, set the **Backbone noise (Å)** to the default `0` and **Temperature** to `10`. The backbone noise controls the standard deviation of Gaussian noise added to the backbone atoms. Temperature controls the randomness in amino acid selection at each step.
       </Step>
       <Step>
-        Click Next to go to Step 3: Refolding Settings.
+        Toggle the **Refolding** button on. Click on the Structure prediction model dropdown and select ESMFold > ESMFold2. We will use this to refold the ProteinMPNN-generated amino acid sequences into a structure. 
+      <Step>
+        Under **Template Settings**, select the `No Template` option. We will not use the input query structure as a template for refolding.
+      </Step>
       </Step>
       <Step>
-        From the Structure prediction model dropdown, select the ESMFold2 model – we will use this to refold the ProteinMPNN-generated amino acid sequence into a structure. Do not use the input query structure as a template.
-      </Step>
-      <Step>
-        Click Run.
+        Click **Run**.
       </Step>
     </Steps>
+    ![ProteinMPNN settings](/_static/tutorials/design/denovo/inverse-folding/ubiquitin-proteinmpnn-settings.png)
   </Tab>
   <Tab value="Python">
-    Submit the masked query:
+    We will set the random seed to 42 for reproducibility. Submit the masked query:
 
     ```python lineNumbers
     job = session.models.proteinmpnn.generate(
@@ -194,14 +197,12 @@ We will inspect the sequences generated to check that the results are complete.
         The pLDDT, RMSD and TM Score are the predicted cofolding confidence metrics, obtained by comparing the structure predicted from the generated sequence to the input PDB. Click on the Align dropdown at the top of the table to select whether to align the generated sequences to the reference by structure, sequence, or to turn Alignment off.
       </Step>
       <Step>
-        To toggle the mini structure viewer on, hover over the right side of the table.  Then mouse over each sequence row to view its corresponding co-folded structure overlaid with the input query structure.
+        Hover over sequence entry in the table to view its refolded sequence on the right side of the table.  Then mouse over each sequence row to view its corresponding co-folded structure overlaid with the input query structure.
+        ![OpenProtein interface screenshot](/_static/tutorials/design/denovo/inverse-folding/ubiquitin-proteinmpnn-results.png)        
       </Step>
       <Step>
         To inspect each sequence more closely, click on the sequence row to navigate to the full-page interactive structure view.
-
-        ![OpenProtein.AI interface screenshot](/_static/tutorials/design/denovo/inverse-folding/ubiquitin-proteinmpnn-results.png)
-
-        ![OpenProtein.AI interface screenshot](/_static/tutorials/design/denovo/inverse-folding/ubiquitin-refolding-structure-comparison.png)
+        ![OpenProtein interface screenshot](/_static/tutorials/design/denovo/inverse-folding/ubiquitin-refolding-structure-comparison.png)
       </Step>
     </Steps>
   </Tab>
@@ -251,6 +252,6 @@ Finally, we will save the generated sequences for further sequence engineering o
     print("Saved:", output_path.resolve())
     ```
 
-    Congratulations on completing the tutorial! We now have a set of candidate sequences generated from the same ubiquitin backbone. As a next step, predict their structures and compare them with 1UBQ to assess whether they are predicted to adopt the intended fold. The [inverse-folding walkthrough with PoET-2](https://docs.openprotein.ai/walkthroughs/PoET-2_inverse_folding.html#validate-the-structures-of-generated-sequences-in-silico-with-esmfold) demonstrates this evaluation.
+    Congratulations on completing the tutorial! We now have a set of candidate sequences generated from the same ubiquitin backbone. You can also try out our walkthrough for [inverse-folding walkthrough with PoET-2](https://docs.openprotein.ai/walkthroughs/PoET-2_inverse_folding.html#validate-the-structures-of-generated-sequences-in-silico-with-esmfold).
   </Tab>
 </Tabs>

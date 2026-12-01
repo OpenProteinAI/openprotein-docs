@@ -8,7 +8,7 @@
         {
           "heading": "Session management",
           "level": 2,
-          "prose": "After [installing the SDK](/quickstart#installation), authenticate with the username and password for your OpenProtein.AI account. [`openprotein.connect()`](/references/python-api/openprotein#openprotein.connect) looks up each credential in this order:\n\n1. **Function arguments:** `username` and `password` passed to `openprotein.connect()`.\n2. **Environment variables:** `OPENPROTEIN_USERNAME` and `OPENPROTEIN_PASSWORD` set in the environment where you run Python.\n3. **Configuration file:** `~/.openprotein/config.toml` in your home directory.\n\nUse environment variables or a configuration file to keep credentials out of scripts and notebooks. To use a configuration file, create the `.openprotein` folder in your home directory and save this as `config.toml`, replacing the placeholders with your credentials:\n\n```toml\nusername = \"your_username\"\npassword = \"your_password\"\n```\n\nThe file stores your password in plain text. Keep it private and out of version control.\n\nOnce you've set the environment variables or created the file, connect without passing credentials:\n\n```python\nimport openprotein\n\nsession = openprotein.connect()\n```\n\nIf authentication fails, check your credentials and whether environment variables are overriding the file. Use the `session` to [run your first model](/references/python-api/models#interface).",
+          "prose": "After [installing the SDK](/installation#python-api-setup), authenticate with the username and password for your OpenProtein.AI account. [`openprotein.connect()`](/references/python-api/openprotein#openprotein.connect) looks up each credential in this order:\n\n1. **Function arguments:** `username` and `password` passed to `openprotein.connect()`.\n2. **Environment variables:** `OPENPROTEIN_USERNAME` and `OPENPROTEIN_PASSWORD` set in the environment where you run Python.\n3. **Configuration file:** `~/.openprotein/config.toml` in your home directory.\n\nUse environment variables or a configuration file to keep credentials out of scripts and notebooks. To use a configuration file, create the `.openprotein` folder in your home directory and save this as `config.toml`, replacing the placeholders with your credentials:\n\n```toml\nusername = \"your_username\"\npassword = \"your_password\"\n```\n\nThe file stores your password in plain text. Keep it private and out of version control.\n\nOnce you've set the environment variables or created the file, connect without passing credentials:\n\n```python\nimport openprotein\n\nsession = openprotein.connect()\n```\n\nIf authentication fails, check your credentials and whether environment variables are overriding the file. Use the `session` to [run your first model](/references/python-api/models#interface).",
           "summarises": "openprotein",
           "entries": [],
           "autosummary": []
@@ -647,6 +647,34 @@
                   "fold"
                 ],
                 "inherited-members": true
+              }
+            }
+          ],
+          "autosummary": []
+        },
+        {
+          "heading": "BioEmu2",
+          "level": 3,
+          "nested": true,
+          "prose": "BioEmu2 is an all-atom diffusion model from Microsoft Research that samples biomolecular structures conditioned on sequence and MSA. It predicts a single folded structure in structure mode, or samples the approximate equilibrium ensemble in equilibrium mode. It predicts no confidence scores. This is the preview checkpoint released October 2026.\n\n[GitHub](https://github.com/microsoft/bioemu2)\n\n| Model ID | Accessors | Interface |\n| --- | --- | --- |\n| `bioemu2` | [`bioemu2`](#openprotein.models.ModelsAPI.bioemu2) | [`BioEmu2`](#openprotein.models.BioEmu2) |\n\n```python\nmodel = session.models.bioemu2\nmsa = session.align.create_msa(\"MKTAYIAKQRQISFVKSHFSRQ\")\n\njob = model.sample(\n    [model.Input(sequence=\"MKTAYIAKQRQISFVKSHFSRQ\", msa=msa)],\n    n_samples=10,\n)\nensemble = job.wait()[0]\nprint(len(ensemble))  # Number of conformations\nchain = next(iter(ensemble[0].values()))\nprint(chain.sequence.decode(), chain.coordinates.shape)\n```",
+          "entries": [
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.BioEmu2",
+              "options": {
+                "members": [
+                  "metadata",
+                  "methods",
+                  "sample"
+                ],
+                "inherited-members": true
+              }
+            },
+            {
+              "directive": "autoclass",
+              "target": "openprotein.models.BioEmu2Input",
+              "options": {
+                "members": true
               }
             }
           ],

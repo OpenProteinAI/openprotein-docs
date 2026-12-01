@@ -3,6 +3,7 @@
   "root": true,
   "pages": [
     "...overview",
-    "...quickstart"
+    "...quickstart",
+    "...installation"
   ]
 }

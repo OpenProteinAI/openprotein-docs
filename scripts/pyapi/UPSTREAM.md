@@ -6,9 +6,9 @@ Generated — do not hand-edit. Regenerate with:
 .venv-pyapi/bin/python scripts/pyapi/generate.py --upstream
 ```
 
-Measured against `openprotein-python 0.20.0` (commit `a2d2b483d039`). These are reproduced faithfully in the rendered docs, because the docs are not the place to silently correct the SDK — but each is worth filing upstream.
+Measured against `openprotein-python 0.20.1` (commit `5cc6cf18d76a`). These are reproduced faithfully in the rendered docs, because the docs are not the place to silently correct the SDK — but each is worth filing upstream.
 
-## Return type drifts from the annotation (106)
+## Return type drifts from the annotation (107)
 
 napoleon prints the docstring's type, so the live Sphinx site published the left-hand
 column. `typing.List`/`Dict`/`Tuple`/`Set`/`Optional` spellings are normalised away first.
@@ -55,6 +55,7 @@ column. `typing.List`/`Dict`/`Tuple`/`Set`/`Optional` spellings are normalised a
 | `openprotein.models.AlphaFlow.sample` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
 | `openprotein.models.AlphaFold2.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
 | `openprotein.models.BioEmu.sample` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.BioEmu2.sample` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
 | `openprotein.models.Boltz1.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
 | `openprotein.models.Boltz1x.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
 | `openprotein.models.Boltz2.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |

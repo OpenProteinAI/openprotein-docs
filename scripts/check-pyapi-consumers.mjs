@@ -214,7 +214,7 @@ test('processed index expands each raw summary in its own Markdown section', asy
   const actual = sections(text);
   assert.deepEqual(actual.map((s) => s.paths), expected);
   assert.equal(actual[3].name, 'Models');
-  assert.equal(actual[3].paths.length, 60);
+  assert.equal(actual[3].paths.length, 62);
   assert.deepEqual(actual[3].paths.slice(-2), ['openprotein.models.RFdiffusionFuture', 'openprotein.models.BoltzGenFuture']);
   assert.doesNotMatch(text, /<PySummary\b/);
   assert.deepEqual(actual.map((s) => s.name), sections(processed).map((s) => s.name));

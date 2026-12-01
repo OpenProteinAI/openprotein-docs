@@ -1,3 +1,3 @@
-# openprotein-python 0.20.0 == commit a2d2b483d039da0e0a1f3f88612c861c45db28c0 (tag v0.20.0).
+# openprotein-python 0.20.1 == commit 5cc6cf18d76ab2eb1b002677d90db95d2ac4ad82 (tag v0.20.1).
 griffe==2.2.0
-openprotein-python==0.20.0
+openprotein-python==0.20.1

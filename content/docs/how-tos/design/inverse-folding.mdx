@@ -3,7 +3,6 @@ title: "How to generate sequences that fold into a protein structure with invers
 description: "Design sequences for a protein backbone using ProteinMPNN or PoET-2, define redesign constraints, and evaluate generated candidates."
 ---
 
-
 This guide will show you how to design sequences that fold into a given protein backbone structure. The [OpenProtein.AI](http://openprotein.ai) platform offers inverse folding models that allow you to define which residues to fix or change, generate compatible amino acid sequences, and shortlist designs for further testing.
 
 ## Before starting
@@ -26,6 +25,8 @@ Choose a sequence generation model:
 
 - **PoET-2 with context:** Use to also guide generation toward a protein family. For example, use an appropriate VH or VHH context when redesigning antibody framework regions and CDRs.
 
+A full list of inverse-folding capable models is available on the [models page](/models).
+
 Start with a small number of sequences, such as 10 per backbone. Scale up after inspecting the initial results.
 
 <Tabs items={['App', 'Python']}>
@@ -38,17 +39,16 @@ Navigate to the **Generate** tool and select the sequence generator. For PoET-2,
 
 <Tab value="Python">
 
-Start from an authenticated session and import the molecular objects used below.
+Start from an authenticated session and import the molecular objects used below, then choose the sequence generation model you want to use.
 
-
-```python
+```
 import openprotein
 
 from openprotein.molecules import Protein, Complex, Structure
 session = openprotein.connect()
+# access sequence generative models in the models submodule, e.g., proteinMPNN
+model = session.models.proteinmpnn
 ```
-
-The Python examples below follow a single-chain workflow, with a separate example for preparing a multichain ProteinMPNN input.
 
 </Tab>
 
@@ -72,52 +72,52 @@ Only delete unresolved residues if excluding them is consistent with the intende
 
 <Tab value="App">
 
-Upload the structure into the query box. This can be done by either loading a CIF or PDB file directly, or typing `/` followed by `pdb <pdb_id>` in the input box, if a structure in PDB can be directly used. Remove unnecessary chains using the × icon beside each chain. Inspect the sequence tracks and structure viewer to confirm that the intended chains and backbone coordinates are present. Refer to the [inverse folding tutorial](/tutorials/design/generate/inverse-folding) or [nanobody binder design walkthrough (App)](/tutorials/design/generate/boltzgen?client=app#step-1-binder-design-problem-specification) for guided examples.
+Upload the structure into the query box. This can be done by either loading a CIF or PDB file directly, or typing `/` followed by `pdb <pdb_id>` in the input box, if a structure in PDB can be directly used. Remove unnecessary chains using the × icon beside each chain. Inspect the sequence tracks and structure viewer to confirm that the intended chains and backbone coordinates are present. Refer to the [inverse folding tutorial](/tutorials/design/generate/inverse-folding/) or [nanobody binder design walkthrough (App)](/tutorials/design/generate/boltzgen/?client=app#step-1-binder-design-problem-specification) for guided examples.
 
 </Tab>
 
 <Tab value="Python">
 
+### Configuring a single-chain input
+
 Load the chain from a local structure file:
 
-
-```python
-myProtein = Protein.from_filepath(
-    "myStructure.cif",
-    chain_id="A",
-)
+```
+chain = Protein.from_filepath("structure.cif", chain_id="A")
 ```
 
 Alternatively, retrieve a structure from the PDB, via its PDB_ID, input as a string argument:
 
-```python
-myStructure = Structure.from_pdb_id(PDB_ID)
-myProtein = myStructure[0].get_protein(chain_id="A")
+```
+structure = Structure.from_pdb_id(PDB_ID)
+chain = structure[0].get_protein(chain_id="A")
 ```
 
 Inspect the sequence and positions with undefined structure:
 
-```python
-print(myProtein.formatted(include=("sequence", "structure_mask")))
+```
+print(chain.formatted(include=("sequence", "structure_mask")))
 ```
 
-Keep `myProtein` as the unmodified reference for later comparisons.
+Keep `chain` as the unmodified reference for later comparisons.
 
-For a multichain ProteinMPNN input, load the structure as a `Complex` and retain the required chains. For example, select chains A and B:
+### Configuring a multi-chain input
 
-```python
+For a multichain input, load the structure as a `Complex` and retain the required chains. For example, select chains A and B:
+
+```
 from openprotein.molecules import Structure, Complex
 
-myStructure = Structure.from_filepath("myStructure.cif")
-myComplex = Complex(chains={
-    chain_id: myStructure[0].get_chain(chain_id)
+structure = Structure.from_filepath("structure.cif")
+complex = Complex(chains={
+    chain_id: structure[0].get_chain(chain_id)
     for chain_id in ("A", "B")
 })
 ```
 
 Include interacting partners when their interface is relevant to the design. The selected chains retain their coordinates and relative placement.
 
-Refer to the [nanobody design walkthrough with ProteinMPNN (Python)](/tutorials/design/generate/boltzgen?client=python#generate-sequences) for a walkthrough.
+Refer to the [nanobody design walkthrough with ProteinMPNN (Python)](/tutorials/design/generate/boltzgen/#step-3-sequence-generation-with-proteinmpnn) for a walkthrough.
 
 </Tab>
 
@@ -147,58 +147,57 @@ Replace designable sequence positions with X. To mask the entire sequence, use t
 
 Copy the reference before applying masks. To design the entire chain:
 
-
-```python
-myQuery = myProtein.copy()
-myQuery.mask_sequence()
-myQuery.mask_structure(side_chain_only=True)
+```
+query = chain.copy()
+query.mask_sequence()
+query.mask_structure(side_chain_only=True)
 ```
 
 To design selected positions instead:
 
-```python
-designPositions = [27, 28, 29, 30]  # replace with the intended positions
+```
+design_positions = [27, 28, 29, 30]  # replace with the intended positions
 
-myQuery = myProtein.copy()
-myQuery.mask_sequence_at(designPositions)
-myQuery.mask_structure_at(
-    designPositions,
+query = chain.copy()
+query.mask_sequence_at(design_positions)
+query.mask_structure_at(
+    design_positions,
     side_chain_only=True,
 )
 ```
 
 To preserve selected residue identities and redesign everything else:
 
-```python
-fixedPositions = [10, 25, 48]  # replace with the required fixed positions
+```
+fixed_positions = [10, 25, 48]  # replace with the required fixed positions
 
-myQuery = myProtein.copy()
-myQuery.mask_sequence_except_at(fixedPositions)
-myQuery.mask_structure_except_at(
-    fixedPositions,
+query = chain.copy()
+query.mask_sequence_except_at(fixed_positions)
+query.mask_structure_except_at(
+    fixed_positions,
     side_chain_only=True,
 )
 ```
 
-Positions in the `*_at()` methods are **1-indexed positions in the loaded protein**, which may differ from the original PDB residue numbering. Use `side_chain_only=True` to remove side-chain coordinates while preserving the backbone.
+Positions in the `*_at()` methods are 1-indexed positions in the loaded protein, which may differ from the original PDB residue numbering. Use `side_chain_only=True` to remove side-chain coordinates while preserving the backbone.
 
 For a multichain ProteinMPNN input, mask the chain to redesign and retain the others to condition on the interface. For example, if chain B contains the sequence to be redesigned:
 
-```python
-myComplex = myStructure[0].copy()
-myDesignChain = myComplex.get_protein(chain_id="B").copy()
+```
+complex = structure[0].copy()
+design_chain = complex.get_protein(chain_id="B").copy()
 
-myDesignChain.mask_sequence()
-myDesignChain.mask_structure(side_chain_only=True)
+design_chain.mask_sequence()
+design_chain.mask_structure(side_chain_only=True)
 
-myComplex.set_chain("B", myDesignChain)
-myQuery = myComplex
+complex.set_chain("B", design_chain)
+query = complex
 ```
 
 Inspect the final query before submission to verify the alignment of the sequence and structure tracks.
 
-```python
-print(myDesignChain.formatted(include=("sequence", "structure_mask")))
+```
+print(design_chain.formatted(include=("sequence", "structure_mask")))
 ```
 
 </Tab>
@@ -223,40 +222,36 @@ Configure the sample count and model-specific sampling settings. Configure refol
 
 Submit the prepared query to ProteinMPNN:
 
-
-```python
+```
 sequence_job = session.models.proteinmpnn.generate(
-    query=myQuery,
+    query=query,
     num_samples=10,
     temperature=0.1,
-    random_seed=42,
+    seed=42,
 )
 
 sequence_job.wait_until_done(verbose=True)
-mySequences = sequence_job.get()
+designs = list(sequence_job.get())
 ```
 
 Alternatively, generate with PoET-2 and a saved context:
 
-```python
-myContext = session.prompt.get_prompt("YOUR_CONTEXT_ID")
+```
+context = session.prompt.get_prompt("YOUR_CONTEXT_ID")
 
 sequence_job = session.embedding.poet2.generate(
-    prompt=myContext,
-    query=myQuery,
+    prompt=context,
+    query=query,
     num_samples=10,
     temperature=0.5,
     seed=42,
 )
 
 sequence_job.wait_until_done(verbose=True)
-mySequences = [
-    record.sequence.decode() if isinstance(record.sequence, bytes) else record.sequence
-    for record in sequence_job.get()
-]
+designs = list(sequence_job.get())
 ```
 
-Both jobs run asynchronously on the platform. Refer to the [ProteinMPNN API reference](/references/python-api/models#proteinmpnn), [PoET-2 API reference](https://docs.openprotein.ai/python-api/api-reference/embedding.html#openprotein.embeddings.PoET2Model), and [inverse folding tutorial](/tutorials/design/generate/inverse-folding) for further execution details.
+Both jobs run asynchronously on the platform. Refer to the [ProteinMPNN API reference](https://docs.openprotein.ai/python-api/api-reference/models.html#proteinmpnn), [PoET-2 API reference](https://docs.openprotein.ai/python-api/api-reference/embedding.html#openprotein.embeddings.PoET2Model), and [inverse folding tutorial](../../../tutorials/design/denovo/inverse-folding.mdx) for further execution details.
 
 </Tab>
 
@@ -276,29 +271,32 @@ Select a structure prediction model and template option under **Refolding Settin
 
 <Tab value="Python">
 
-For the single-chain workflow, deduplicate the sequence strings returned by the chosen branch:
+For the single-chain workflow, retrieve and deduplicate the sequences:
 
-
-```python
-mySequences = list(dict.fromkeys(mySequences)) # deduplicate sequences
+```
+sequences = [
+    d.sequence.decode() if isinstance(d.sequence, bytes) else d.sequence
+    for d in designs
+]
+sequences = list(dict.fromkeys(sequences)) # deduplicate sequences
 ```
 
 Create sequence-only inputs and refold with ESMFold2:
 
-```python
-myFoldInputs = []
-for mySequence in mySequences:
-    myInput = Protein(mySequence)
-    myInput.msa = Protein.single_sequence_mode
-    myFoldInputs.append(Complex({"A": myInput}))
+```
+fold_inputs = []
+for sequence in sequences:
+    input = Protein(sequence)
+    input.msa = Protein.single_sequence_mode
+    fold_inputs.append(Complex({"A": input}))
 
 fold_job = session.fold.esmfold2.fold(
-    myFoldInputs,
+    fold_inputs,
     diffusion_samples=1,
 )
 fold_job.wait_until_done(verbose=True)
 
-myPredictions = [s[0] for s in fold_job.get()]
+predictions = [s[0] for s in fold_job.get()]
 ```
 
 This example uses single-sequence mode and supplies no template. For multichain designs, reconstruct each `Complex` with its designed and fixed chains before folding. Refer to the [structure prediction tutorial with ESMFold2](https://docs.openprotein.ai/python-api/structure-prediction/Using_ESMFold2.html).

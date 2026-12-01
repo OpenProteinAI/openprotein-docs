@@ -5,7 +5,7 @@ pythonApi: true
 ---
 ## Session management
 
-After [installing the SDK](/quickstart#installation), authenticate with the username and password for your OpenProtein.AI account. [`openprotein.connect()`](/references/python-api/openprotein#openprotein.connect) looks up each credential in this order:
+After [installing the SDK](/installation#python-api-setup), authenticate with the username and password for your OpenProtein.AI account. [`openprotein.connect()`](/references/python-api/openprotein#openprotein.connect) looks up each credential in this order:
 
 1. **Function arguments:** `username` and `password` passed to `openprotein.connect()`.
 2. **Environment variables:** `OPENPROTEIN_USERNAME` and `OPENPROTEIN_PASSWORD` set in the environment where you run Python.
@@ -94,6 +94,8 @@ Use [`session.models`](/references/python-api/models) to discover and run models
     "openprotein.models.Gibbs",
     "openprotein.models.GibbsInput",
     "openprotein.models.Boltz2",
+    "openprotein.models.BioEmu2",
+    "openprotein.models.BioEmu2Input",
     "openprotein.models.RFdiffusion",
     "openprotein.models.ESM2",
     "openprotein.models.ProteinMPNN",

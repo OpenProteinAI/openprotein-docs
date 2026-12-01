@@ -9,7 +9,6 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { withoutHiddenModels } from '../lib/hidden-models.ts';
 
 const run = promisify(execFile);
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -168,7 +167,7 @@ const SPECS = [
   { id: 'align', kind: 'live', url: mainUrl, allow: 'align' },
   { id: 'auth', kind: 'live', url: mainUrl, allow: 'auth' },
   // /api/v1/models has been withdrawn from dev before; an empty slice must not block the other specs.
-  { id: 'models', kind: 'live', url: mainUrl, prefix: '/api/v1/models', allowEmpty: true, hideModels: true },
+  { id: 'models', kind: 'live', url: mainUrl, prefix: '/api/v1/models', allowEmpty: true },
 ];
 
 const IDS = SPECS.map((s) => s.id);
@@ -395,11 +394,10 @@ async function build(entry) {
     entry.kind === 'snapshot'
       ? await loadSnapshot(entry.module, opts.ref)
       : await loadLive(entry.url(origin));
-  let spec = loaded.spec;
+  const spec = loaded.spec;
 
   if (entry.allow) applyAllow(spec, ALLOW[entry.allow], notes);
   else if (entry.prefix) applyPrefix(spec, entry.prefix);
-  if (entry.hideModels) spec = withoutHiddenModels(spec);
 
   if (entry.dropPaths) {
     const dropped = Object.keys(spec.paths ?? {}).filter((key) => entry.dropPaths.test(key));

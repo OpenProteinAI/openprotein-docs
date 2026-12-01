@@ -16,7 +16,7 @@ const PAGES = [
   '/concepts',
   '/tutorials',
   '/tutorials/predict/plm/zero-shot-fitness',
-  '/tutorials/design/active-learning/antibody-engineering',
+  '/tutorials/design/optimize/antibody-engineering',
   '/how-tos',
   '/references',
   '/references/python-api',

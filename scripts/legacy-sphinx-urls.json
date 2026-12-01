@@ -161,5 +161,11 @@
   "/web-app/poet/substitution-analysis.html",
   "/web-app/poet/substitutions-deletions.html",
   "/web-app/structure-prediction/index.html",
-  "/web-app/structure-prediction/using-structure-prediction.html"
+  "/web-app/structure-prediction/using-structure-prediction.html",
+  "/tutorials/design/active-learning/antibody-engineering/index.html",
+  "/tutorials/design/active-learning/bayesian-optimization/index.html",
+  "/tutorials/design/active-learning/multichain/index.html",
+  "/tutorials/design/active-learning/quantitative-decision-making-library-design/index.html",
+  "/tutorials/predict/structure-ensemble/Gibbs_conformer_sampling_tutorial/index.html",
+  "/tutorials/predict/structure-ensemble/Gibbs_constrained_sampling_allostery_tutorial/index.html"
 ]

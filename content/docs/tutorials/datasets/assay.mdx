@@ -8,7 +8,7 @@ Along the way, we set each column type and check the data with the dataset plots
 
 ## Before beginning
 - Create a project. Learn more in our [Quickstart guide](/quickstart).
-- Download the tutorial file [AMIE_PSEAE_Whitehead.wide.csv](/_static/data/AMIE_PSEAE_Whitehead.csv).
+- Download the tutorial file [AMIE_PSEAE_Whitehead.wide.csv](public/_static/data/AMIE_PSEAE_Whitehead.wide (3).csv).
 
 If you're using Python, follow the Python API reference to [set up a Python SDK session](/references/python-api#session-management).
 
@@ -39,7 +39,7 @@ The wild type is the baseline for the fitness scores, which is why its score is 
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-1. Select Upload, then Assay.
+1. In the project left sidebar, select + beside 'Assay'
 2. In the Upload Dataset dialog, select Choose File and pick `AMIE_PSEAE_Whitehead.wide.csv`. Dragging the file onto the dialog also works.
 
 The dialog opens on the Dataset input tab. The Dataset statistics box reports 6,819 total rows (6,479 unique sequences), each 346 residues long.
@@ -160,7 +160,7 @@ The first check below runs in both the app and Python. The reference sequence, j
 
 <Tabs items={['App', 'Python']}>
   <Tab value='App'>
-Open Dataset Info.
+In View, select Table, then open Dataset Info.
 
 The panel repeats the dataset statistics and lists each property with its invalid and valid values. `isobutyramide_normalized_fitness` has 251 invalid values and 6,568 valid values, the same counts as in the upload dialog.
 

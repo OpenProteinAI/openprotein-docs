@@ -64,7 +64,7 @@ MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLS
     <Figure src="/_static/tutorials/predict/plm/poet-substitutions/homology-search.png" />
 
     PoET-2 scores each variant in the context of this prompt, with the prompt providing information to PoET-2 about the evolutionary landscape around this protein. For more info, see
-    prompts
+    [prompts]
     (/concepts/prompts/).
   </Tab>
   <Tab value="Python">
@@ -88,7 +88,7 @@ MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLS
   <Tab value="App">
     Click **Run**. The job can take a few minutes.
 
-    When it finishes, the results open with a heatmap of scores and, below it, tables of the highest-scoring variants and sites.
+    When it finishes, the results open with a heatmap of scores and, in the Table tab, a table of the highest-scoring variants and sites.
   </Tab>
   <Tab value="Python">
     Submit the single site job with the prompt and the sequence, then wait. `single_site` enumerates all single-substitution variants:
@@ -108,7 +108,7 @@ MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLS
 
     In the heatmap, blue marks improved fitness (a positive score), red marks reduced fitness (a negative score), and a white site indicates a neutral substitution that does not strongly impact fitness.
 
-    The tables below the heatmap list the top variants and sites. Click **Export** to download them. The **Input** tab shows the parameters used for the run.
+    The tables list the top variants and sites. Click **Export** to download them. The **Input** tab shows the parameters used for the run.
 
     <Figure src="/_static/tutorials/predict/plm/poet-substitutions/results.png" />
   </Tab>
