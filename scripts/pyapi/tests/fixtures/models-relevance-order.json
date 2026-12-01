@@ -1,5 +1,6 @@
 [
   "poet-2",
+  "gibbs",
   "boltz-2",
   "rfdiffusion",
   "esm2_t33_650M_UR50D",
@@ -9,6 +10,11 @@
   "esm2_t6_8M_UR50D",
   "proteinmpnn",
   "solublempnn",
+  "alphaflow-md-base-v1",
+  "alphaflow-md-distilled-v1",
+  "esmflow-md-base-v1",
+  "esmflow-md-distilled-v1",
+  "bioemu-v1-1",
   "opendde",
   "opendde-abag",
   "esm-if1",

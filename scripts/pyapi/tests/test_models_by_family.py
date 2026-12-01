@@ -12,6 +12,7 @@ from test_navigation import overview_rows, sdk_accessors
 
 SECTION_IDS = {
     "PoET-2": "poet-2",
+    "BioEmu-v1.1": "bioemu-v1-1",
     "Protenix-v2": "protenix-v2",
     "Protenix": "protenix",
     "PoET": "poet",
@@ -43,8 +44,15 @@ SHARED_CARDS = [
     "ProteinLanguageModel",
     "StructurePredictionModel",
     "StructureGenerativeModel",
+    "StructureEnsemblePredictionModel",
 ]
-RETIRED_SECTION_IDS = ("results-1",)
+ENSEMBLE_INPUTS = {
+    "AlphaFlow": "AlphaFlowInput",
+    "BioEmu": "BioEmuInput",
+    "ESMFlow": "ESMFlowInput",
+    "Gibbs": "GibbsInput",
+}
+RETIRED_SECTION_IDS = ("ensembles", "results-1")
 GROUP = re.compile(r'<PyGroup id="([^"]+)" title="([^"]+)"( level=\{3\})?')
 
 
@@ -102,15 +110,6 @@ def models_page() -> dict:
     return next(p for p in manifest["pages"] if p["page"] == "models")
 
 
-def models_api(page: dict) -> dict:
-    return next(
-        e
-        for s in page["sections"]
-        for e in s["entries"]
-        if e["target"] == "openprotein.models.ModelsAPI"
-    )
-
-
 def group_blocks(rendered: str) -> dict[str, str]:
     """Group title -> its MDX, from the opening tag to the closing one."""
     blocks = {}
@@ -148,7 +147,7 @@ class ModelsByBaseTests(unittest.TestCase):
             read("scripts/pyapi/tests/fixtures/models-relevance-source.json")
         )
         self.curation = curation()
-        self.owned = owned_cards(self.families, sdk_accessors(), {})
+        self.owned = owned_cards(self.families, sdk_accessors(), ENSEMBLE_INPUTS)
         self.page = models_page()
         self.sections = {s["heading"]: s for s in self.page["sections"]}
         self.rendered = read("content/docs/references/python-api/models.mdx")
@@ -237,22 +236,12 @@ class ModelsByBaseTests(unittest.TestCase):
         )
 
     def test_excluded_ids_are_absent(self):
-        api = models_api(self.page)
-        excluded_members = api["options"].pop("exclude-members")
         text = json.dumps(self.page) + self.rendered
-        api["options"]["exclude-members"] = excluded_members
         self.assertTrue(excluded_fragments(self.curation))
         for excluded in excluded_fragments(self.curation):
             self.assertNotIn(excluded, text)
-            self.assertNotIn(excluded, json.dumps(self.source))
-            self.assertNotIn(excluded, json.dumps(self.descriptions))
-
-    def test_models_api_leaves_out_the_excluded_accessors(self):
-        hidden = set(sdk_accessors(excluded=True)) - set(sdk_accessors())
-        self.assertTrue(hidden)
-        self.assertEqual(
-            models_api(self.page)["options"]["exclude-members"], sorted(hidden)
-        )
+            self.assertIn(excluded, json.dumps(self.source))
+        self.assertNotIn("bioemu_v2", text)
 
     def test_owned_cards_live_in_their_family_section(self):
         names = [f["model"] for f in self.families]
@@ -296,6 +285,7 @@ class ModelsByBaseTests(unittest.TestCase):
         self.assertEqual(self.owned["PoET-2"], ["PoET2"])
         self.assertEqual(self.owned["PoET"], ["PoET"])
         self.assertEqual(self.owned["ProteinMPNN"], ["ProteinMPNN"])
+        self.assertEqual(self.owned["AlphaFlow-MD"], ["AlphaFlow", "AlphaFlowInput"])
         for shared in ("ProteinLanguageModel", "StructurePredictionModel"):
             self.assertFalse(any(shared in c for c in self.owned.values()))
         merged = [{"model": "A", "models": ["x"]}, {"model": "B", "models": ["y"]}]
@@ -339,7 +329,10 @@ class ModelsByBaseTests(unittest.TestCase):
                 ),
                 [],
             )
-        for retired, title in (("results-1", "Results"),):
+        for retired, title in (
+            ("ensembles", "Ensembles"),
+            ("results-1", "Results"),
+        ):
             with self.subTest(retired=retired):
                 self.assertEqual(
                     retired_ids_present(
@@ -381,6 +374,10 @@ class ModelsByBaseTests(unittest.TestCase):
         )
         self.assertIn("python-api/models#openprotein.models.BoltzGen)", notebook)
         self.assertEqual(
+            retired_fragments("[x](/references/python-api/models#ensembles)"),
+            ["ensembles"],
+        )
+        self.assertEqual(
             retired_fragments('"[x](/references/python-api/models#results-1)"'),
             ["results-1"],
         )
@@ -393,6 +390,7 @@ class ModelsByBaseTests(unittest.TestCase):
         )
 
     def test_descriptions_match_the_models_api_fixture(self):
+        self.assertIn("gibbs", self.descriptions)
         for base in self.families:
             prose = self.sections[base["model"]]["prose"]
             head = base["models"][0]
@@ -427,6 +425,10 @@ class ModelsByBaseTests(unittest.TestCase):
                 self.descriptions["prot-seq"]["summary"] + "\n\n| Model ID"
             )
         )
+
+    def test_catalogue_lists_gibbs(self):
+        self.assertIn("Gibbs", self.sections)
+        self.assertIn("gibbs", self.relevance)
 
     def test_zero_card_groups_render_without_count_badge(self):
         for family in self.families:

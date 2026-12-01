@@ -5,8 +5,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 EXPORTED = [
     "AbLang2",
+    "AlphaFlow",
+    "AlphaFlowInput",
     "AlphaFold2",
     "AttentionFuture",
+    "BioEmu",
+    "BioEmuInput",
     "Boltz1",
     "Boltz2",
     "BoltzGen",
@@ -16,6 +20,8 @@ EXPORTED = [
     "ESM1",
     "ESM2",
     "ESMC",
+    "ESMFlow",
+    "ESMFlowInput",
     "ESMFold",
     "ESMFold2",
     "ESMIF1",
@@ -62,6 +68,7 @@ EXPORTED = [
     "SingleSitePredictionFuture",
     "SingleSiteScoreFuture",
     "StructureDesignFuture",
+    "StructureEnsemblePredictionModel",
     "StructureGenerationFuture",
     "StructureGenerationJob",
     "StructureGenerativeModel",
@@ -78,7 +85,12 @@ API_MEMBERS = [
     "UMAP",
     "ablang2",
     "af2",
+    "alphaflow",
+    "alphaflow_md_base_v1",
+    "alphaflow_md_distilled_v1",
     "alphafold2",
+    "bioemu",
+    "bioemu_v1_1",
     "boltz1",
     "boltz1x",
     "boltz2",
@@ -104,10 +116,14 @@ API_MEMBERS = [
     "esmc_300m",
     "esmc_600m",
     "esmc_6b",
+    "esmflow",
+    "esmflow_md_base_v1",
+    "esmflow_md_distilled_v1",
     "esmfold",
     "esmfold2",
     "esmfold2_fast",
     "esmif1",
+    "gibbs",
     "minifold",
     "opendde",
     "opendde_abag",
@@ -368,7 +384,7 @@ class ReferenceContractTests(unittest.TestCase):
                 (file.stem, member["id"]) for member in golden["module_level"]
             )
         baseline = read_json("scripts/pyapi/deployed-anchors.json")
-        self.assertEqual(len(baseline["anchors"]), 1737)
+        self.assertEqual(len(baseline["anchors"]), 1753)
         historical.update(tuple(row) for row in baseline["anchors"])
         missing = {
             (page, path)
@@ -438,14 +454,29 @@ class ReferenceContractTests(unittest.TestCase):
         self.assertNotIn("update", svd)
         self.assertNotIn("search", svd)
         api = self.members("openprotein.models.ModelsAPI")
-        models_api = next(
-            e
-            for section in self.pages["models"]["sections"]
-            for e in section["entries"]
-            if e["target"] == "openprotein.models.ModelsAPI"
+        self.assertFalse(
+            any("bioemu2" in name.lower().replace("_", "") for name in api)
         )
-        self.assertFalse(set(api) & set(models_api["options"]["exclude-members"]))
+        self.assertIn("bioemu_v1_1", api)
         self.assertNotIn("openprotein.jobs.TaskFuture", self.entries)
+        for path in ("openprotein.models.Gibbs", "openprotein.models.GibbsInput"):
+            self.assertIn(path, self.entries)
+        for name, interface in {
+            "bioemu": "BioEmu",
+            "bioemu_v1_1": "BioEmu",
+            "alphaflow": "AlphaFlow",
+            "alphaflow_md_base_v1": "AlphaFlow",
+            "alphaflow_md_distilled_v1": "AlphaFlow",
+            "esmflow": "ESMFlow",
+            "esmflow_md_base_v1": "ESMFlow",
+            "esmflow_md_distilled_v1": "ESMFlow",
+            "gibbs": "Gibbs",
+        }.items():
+            self.assertEqual(api[name]["annotation"], interface)
+            self.assertIn(
+                "StructureEnsemblePredictionModel",
+                self.entries[f"openprotein.models.{interface}"]["bases"],
+            )
 
     def test_unit_fields_and_distinct_prompt_results(self):
         future_unit = self.members("openprotein.jobs.FutureUnit")
@@ -542,6 +573,8 @@ class ReferenceContractTests(unittest.TestCase):
             "Shared types",
         ]:
             self.assertIn(heading, headings)
+        for retired in ["Ensembles"]:
+            self.assertNotIn(retired, headings)
         rendered = (ROOT / "content/docs/references/python-api/models.mdx").read_text()
         self.assertIn('id="results" title="Deprecated results"', rendered)
         self.assertNotIn('id="results-1"', rendered)
@@ -559,6 +592,13 @@ class ReferenceContractTests(unittest.TestCase):
         prompt_msa = self.members("openprotein.prompt.PromptJob")["msa_id"]
         self.assertIn("None", prompt_msa["annotation"])
         self.assertIn("None", prompt_msa["doc"])
+        ensemble = self.entries["openprotein.models.StructureEnsemblePredictionModel"]
+        self.assertIn("takes its own input type", ensemble["doc"])
+        alphaflow = self.entries["openprotein.models.AlphaFlow"]
+        self.assertIn("one MSA, shared by every input", alphaflow["doc"])
+        self.assertEqual(
+            {m["name"] for m in alphaflow["members"]}, {"metadata", "methods", "sample"}
+        )
 
     def test_source_provenance_matches_its_declared_mode(self):
         pin = read_json("scripts/pyapi/sdk-pin.json")

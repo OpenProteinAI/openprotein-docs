@@ -8,6 +8,9 @@
     "indel/scores",
     "generate/sequences"
   ],
+  "gibbs": [
+    "batch/structures"
+  ],
   "boltz-2": [
     "batch/structures"
   ],
@@ -55,6 +58,21 @@
     "single-site/scores",
     "batch/embeddings",
     "generate/sequences"
+  ],
+  "alphaflow-md-base-v1": [
+    "batch/structures"
+  ],
+  "alphaflow-md-distilled-v1": [
+    "batch/structures"
+  ],
+  "esmflow-md-base-v1": [
+    "batch/structures"
+  ],
+  "esmflow-md-distilled-v1": [
+    "batch/structures"
+  ],
+  "bioemu-v1-1": [
+    "batch/structures"
   ],
   "opendde": [
     "batch/structures"

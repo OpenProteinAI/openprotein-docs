@@ -5302,6 +5302,12 @@
   },
   {
     "page": "models",
+    "anchor": "openprotein.models.Gibbs.params_schema",
+    "removed": true,
+    "reason": "Method parameter schemas are not part of the public Python interface."
+  },
+  {
+    "page": "models",
     "anchor": "openprotein.models.Model.params_schema",
     "removed": true,
     "reason": "Method parameter schemas are not part of the public Python interface."
@@ -5339,6 +5345,12 @@
   {
     "page": "models",
     "anchor": "openprotein.models.SolubleMPNN.params_schema",
+    "removed": true,
+    "reason": "Method parameter schemas are not part of the public Python interface."
+  },
+  {
+    "page": "models",
+    "anchor": "openprotein.models.StructureEnsemblePredictionModel.params_schema",
     "removed": true,
     "reason": "Method parameter schemas are not part of the public Python interface."
   },
@@ -5443,6 +5455,12 @@
     "anchor": "openprotein.models.ESMIF1.indel",
     "removed": true,
     "reason": "The model card does not advertise this method, so the class card does not list it."
+  },
+  {
+    "page": "models",
+    "anchor": "openprotein.models.Gibbs.fold",
+    "reason": "Gibbs is not included in the pinned SDK.",
+    "removed": true
   },
   {
     "page": "models",

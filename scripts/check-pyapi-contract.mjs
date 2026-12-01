@@ -302,9 +302,9 @@ for (const [name, rows, current] of [
 
 test('tracked deployed fixture has immutable provenance and complete normalized bytes', () => {
   const bytes = readFileSync(new URL('./pyapi/deployed-anchors.json', import.meta.url));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), '0d4fb8aa2cbe8515f83b068e886c3c50affc2aa5a28b8d54e048154f59da34fe');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), '43fc6bc40b30ec5477650c21fe9a8599fc13ea1da62b2fea70dde83f03387bf5');
   const baseline = JSON.parse(bytes);
-  assert.equal(baseline.anchors.length, 1737);
+  assert.equal(baseline.anchors.length, 1753);
   assert.equal(baseline.docsCommit, '196ac0f88ea40719563b1d659dd020bb45d15c47');
   const manifest = JSON.parse(readFileSync(new URL('./pyapi/pages.json', import.meta.url)));
   assert.doesNotThrow(() => historicalAnchors(new Map(manifest.pages.map(({ page }) => [page, new Set()])), baseline));

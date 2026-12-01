@@ -1,0 +1,7 @@
+{
+  "title": "Structure Ensemble Predictor",
+  "pages": [
+    "Gibbs_conformer_sampling_tutorial",
+    "Gibbs_constrained_sampling_allostery_tutorial"
+  ]
+}

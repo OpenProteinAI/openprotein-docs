@@ -5,6 +5,12 @@
     "doi": "https://www.doi.org/10.52202/085713-1772",
     "github": "https://github.com/OpenProteinAI/PoET-2"
   },
+  "gibbs": {
+    "summary": "Gibbs is an all-atom generative foundation model for sampling protein conformational ensembles. It supports monomers and multimers, enables temperature-conditioned generation, and supports constraint-conditioned ensemble generation, preserving specified structural regions while sampling conformational variability in unconstrained regions. Gibbs requires a reference structure as input.",
+    "citation_title": null,
+    "doi": null,
+    "github": null
+  },
   "boltz-2": {
     "summary": "Boltz-2 all-atom structure prediction model that jointly predicts complex structure and ligand binding affinity. Predicts protein, DNA, RNA and ligand complexes, with optional constraints, templates and experimental-method conditioning.",
     "citation_title": "Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction",
@@ -58,6 +64,36 @@
     "citation_title": "Robust deep learning-based protein sequence design using ProteinMPNN",
     "doi": "https://www.doi.org/10.1126/science.add2187",
     "github": "https://github.com/dauparas/ProteinMPNN"
+  },
+  "alphaflow-md-base-v1": {
+    "summary": "AlphaFlow-MD is an AlphaFold2-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nIt takes a protein sequence and its multiple sequence alignment (MSA), with the option to include a structural template passed as reference_structures, one PDB per complex, and samples conformations that capture protein dynamics.",
+    "citation_title": "AlphaFold Meets Flow Matching for Generating Protein Ensembles",
+    "doi": "https://www.doi.org/10.48550/arXiv.2402.04845",
+    "github": "https://github.com/bjing2016/alphaflow"
+  },
+  "alphaflow-md-distilled-v1": {
+    "summary": "AlphaFlow-MD is an AlphaFold2-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nAlphaFlow-MD distilled to a single integration step, so each conformation costs one forward pass instead of steps of them, at some cost in ensemble spread. It takes a protein sequence and its multiple sequence alignment (MSA), with the option to include a structural template passed as reference_structures, one PDB per complex.",
+    "citation_title": "AlphaFold Meets Flow Matching for Generating Protein Ensembles",
+    "doi": "https://www.doi.org/10.48550/arXiv.2402.04845",
+    "github": "https://github.com/bjing2016/alphaflow"
+  },
+  "esmflow-md-base-v1": {
+    "summary": "ESMFlow-MD is an ESMFold-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nIt folds through a protein language model rather than an alignment, so it takes a protein sequence alone and needs no MSA search, with the option to include a structural template passed as reference_structures, one PDB per complex.",
+    "citation_title": "AlphaFold Meets Flow Matching for Generating Protein Ensembles",
+    "doi": "https://www.doi.org/10.48550/arXiv.2402.04845",
+    "github": "https://github.com/bjing2016/alphaflow"
+  },
+  "esmflow-md-distilled-v1": {
+    "summary": "ESMFlow-MD is an ESMFold-based model fine-tuned on all-atom molecular dynamics trajectories to generate protein conformational ensembles.\n\nESMFlow-MD distilled to a single integration step, so each conformation costs one forward pass instead of steps of them, at some cost in ensemble spread. It folds through a protein language model rather than an alignment, so it takes a protein sequence alone and needs no MSA search, with the option to include a structural template passed as reference_structures, one PDB per complex.",
+    "citation_title": "AlphaFold Meets Flow Matching for Generating Protein Ensembles",
+    "doi": "https://www.doi.org/10.48550/arXiv.2402.04845",
+    "github": "https://github.com/bjing2016/alphaflow"
+  },
+  "bioemu-v1-1": {
+    "summary": "BioEmu samples the approximate equilibrium ensemble of a protein monomer from its sequence and an alignment, rather than predicting a single structure. This variant carries the weights from the Science paper and is the authors' default.",
+    "citation_title": "Scalable emulation of protein equilibrium ensembles with generative deep learning",
+    "doi": "https://www.doi.org/10.1126/science.adv9817",
+    "github": "https://github.com/microsoft/bioemu"
   },
   "opendde": {
     "summary": "OpenDDE all-atom co-folding model (opendde_v1, 656M parameters). Folds protein/DNA/RNA/ligand/ion complexes in one structure, optionally conditioned on an MSA.\n\nThe general-purpose checkpoint.",

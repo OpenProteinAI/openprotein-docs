@@ -340,7 +340,7 @@ def derive_orders(
     """Relevance order and base-model grouping of the SDK's models, from the order listing."""
     kept = [m for m in source if not is_excluded(m["model_id"], excluded)]
     listed = {m["model_id"] for m in kept}
-    missing = sorted(i for i in sdk.model_ids - listed if not is_excluded(i, excluded))
+    missing = sorted(sdk.model_ids - listed)
     if missing:
         raise CatalogueError(
             "SDK models absent from the order listing: " + ", ".join(missing)
@@ -491,8 +491,17 @@ def base_examples(
             f"{base['model']}: {', '.join(different)} advertise different methods from {default}"
         )
     cls = interface_of(sdk, default)
-    if any(interface_of(sdk, i) != cls for i in ids):
-        raise CatalogueError(f"{base['model']} mixes interface classes")
+    verbs = model_examples.map_paths(source.classes, cls, paths)[0]
+    renamed = [
+        i
+        for i in ids[1:]
+        if model_examples.map_paths(source.classes, interface_of(sdk, i), paths)[0]
+        != verbs
+    ]
+    if renamed:
+        raise CatalogueError(
+            f"{base['model']}: {', '.join(renamed)} name their methods differently from {default}"
+        )
     try:
         block, mapped, unmapped = model_examples.render_examples(
             source.classes, cls, default_accessor(sdk, default), paths, examples
@@ -795,10 +804,8 @@ def drift_lines(committed: dict[str, Any], fresh: dict[str, Any]) -> list[str]:
 def fetched_snapshot(
     order_listing: Any, descriptions_listing: Any, sdk: SdkModels, curation: dict
 ) -> tuple[dict[str, Any], Derived]:
-    listing = trim_order(order_listing)
-    derived = derive_orders(listing, sdk, curation["excludedIds"])
-    # Excluded models stay out of the snapshot.
-    source = [m for m in listing if m["model_id"] not in derived.excluded]
+    source = trim_order(order_listing)
+    derived = derive_orders(source, sdk, curation["excludedIds"])
     descriptions = trim_descriptions(descriptions_listing, set(derived.relevance_order))
     ordered = {i: descriptions[i] for i in derived.relevance_order if i in descriptions}
     methods = trim_methods(descriptions_listing, order_listing, derived.relevance_order)

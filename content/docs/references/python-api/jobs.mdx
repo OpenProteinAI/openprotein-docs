@@ -30,7 +30,7 @@ except AuthError as error:
 
 `refresh()` updates the stored job record; `wait_until_done()` polls and updates it without reading results. The base `Future.get()` raises `JobFailedException` for `FAILURE`; some specialized readers have their own checks. `TimeoutException` covers polling timeouts. Network requests can also raise `requests.exceptions.Timeout`, an API `HTTPError`, or `openprotein.base.TimeoutError` for a gateway timeout. A timeout does not imply that the job was canceled.
 
-`FutureUnit.get()` and `FutureUnit.wait()` raise `JobFailedException` when the unit is known to have failed or been canceled. A collection read can raise `JobOutputsNotReady` if the results are not ready; a direct position read can instead raise `HTTPError`. `InvalidJob` indicates a missing or invalid job.
+`FutureUnit.get()` and `FutureUnit.wait()` raise `JobFailedException` when the unit is known to have failed or been canceled. Collection and position reads raise `JobOutputsNotReady` with the reason when the results are not ready. `InvalidJob` indicates a missing or invalid job.
 
 <PyGroup id="interface" title="Interface"
   anchors={[

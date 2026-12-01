@@ -69,6 +69,7 @@ BEHAVIORS = {
 GROUPS = [
     "Language models",
     "Structure prediction",
+    "Ensembles",
     "Design and inverse folding",
     "Trainable models",
 ]
@@ -682,7 +683,8 @@ def derive_groups(manifest, h):
     bases = {
         "ProteinLanguageModel": GROUPS[0],
         "StructurePredictionModel": GROUPS[1],
-        "StructureGenerativeModel": GROUPS[2],
+        "StructureEnsemblePredictionModel": GROUPS[2],
+        "StructureGenerativeModel": GROUPS[3],
     }
     try:
         for row in h["accessors"]:
@@ -692,6 +694,8 @@ def derive_groups(manifest, h):
             obj = deref(lookup(package, target))
             ancestry = {c.name for c in obj.mro()}
             found = {value for name, value in bases.items() if name in ancestry}
+            if "StructureEnsemblePredictionModel" in ancestry:
+                found.discard(GROUPS[1])
             require(
                 len(found) == 1,
                 f"ambiguous discovery group: {target}; docs review required",

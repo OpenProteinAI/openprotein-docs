@@ -124,6 +124,21 @@ function StructureProteinIcon(props: IconProps) {
   );
 }
 
+/** The app's structureEnsemble.svg. */
+function StructureEnsembleIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" strokeWidth={1.8} {...props}>
+      <path strokeOpacity={0.3} d="M3.5 20.5C3.5 13 4.5 8.5 9 7S17 3.5 20.5 3.5" />
+      <path strokeOpacity={0.3} d="M3.5 20.5C11 20.5 15.5 19.5 17 15S20.5 7 20.5 3.5" />
+      <path strokeOpacity={0.5} d="M3.5 20.5C4.5 15.5 6 10.5 10 9.5S17.5 5 20.5 3.5" />
+      <path strokeOpacity={0.5} d="M3.5 20.5C8.5 19.5 13.5 18 14.5 14S19 6.5 20.5 3.5" />
+      <path d="M3.5 20.5C5.5 17 7.5 13 12 12S18.5 7 20.5 3.5" />
+      <circle cx="3.5" cy="20.5" r="2" fill="currentColor" stroke="none" />
+      <circle cx="20.5" cy="3.5" r="2" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
 function ClusteringIcon(props: IconProps) {
   return (
     <Svg strokeWidth={1.5} {...props}>
@@ -146,6 +161,7 @@ const TOOL_ICONS: Record<ModelToolKey, (props: IconProps) => ReactNode> = {
   substitution_analysis: SubstitutionIcon,
   indel_analysis: IndelIcon,
   structure_prediction: StructureProteinIcon,
+  structure_ensemble: StructureEnsembleIcon,
   cluster: ClusteringIcon,
   hit_selection: SequenceSelectionIcon,
 };

@@ -986,6 +986,10 @@ def stale_documented_types(per_page: dict[str, list[dict]]) -> list[tuple[str, s
 SDK_REMOVED_DOCUMENTED_PARAMETERS = {
     ("openprotein.svd.SVDModel.fit_umap", "reduction"),
     ("openprotein.fold.FoldResultFuture.get_item", "sequence"),
+    ("openprotein.embeddings.PoETModel.generate", "topk"),
+    ("openprotein.embeddings.PoETModel.generate", "topp"),
+    ("openprotein.embeddings.PoET2Model.generate", "topk"),
+    ("openprotein.embeddings.PoET2Model.generate", "topp"),
 }
 
 def score_types(per_page: dict[str, list[dict]]) -> list[str]:

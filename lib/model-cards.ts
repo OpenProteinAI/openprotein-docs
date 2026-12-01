@@ -70,6 +70,7 @@ export type ModelToolKey =
   | 'substitution_analysis'
   | 'indel_analysis'
   | 'structure_prediction'
+  | 'structure_ensemble'
   | 'cluster'
   | 'hit_selection';
 
@@ -177,6 +178,7 @@ export const TOOL_NAMES: Record<ModelToolKey, string> = {
   substitution_analysis: 'Substitutions',
   indel_analysis: 'Indels',
   structure_prediction: 'Structure prediction',
+  structure_ensemble: 'Structure ensemble',
   cluster: 'Cluster',
   hit_selection: 'Hit selection',
 };
@@ -446,6 +448,7 @@ function modelTools(model: ModelMetadata, methods: ModelMethod[]): ModelToolLink
   const embeds = has('batch', ['embeddings', 'embeddings-reduced']);
   const scores = has('batch', ['loglikelihood']);
   const structures = has('batch', ['structures']);
+  const ensemble = model.tags?.includes('ensemble') || model.model_id === 'bioemu2';
   const app = (path: string) => `${SITE.appUrl}${path}?model=${encodeURIComponent(model.model_id)}`;
   const available: Record<ModelToolKey, false | string> = {
     de_novo_design: has('generate', ['sequences', 'structures']) && app('/generate'),
@@ -455,7 +458,8 @@ function modelTools(model: ModelMetadata, methods: ModelMethod[]): ModelToolLink
       (scores || has('single-site', ['scores', 'predictions'])) && app('/substitutions'),
     // An insertion or deletion no longer fits a model's fixed backbone.
     indel_analysis: scores && model.query !== 'structure' && app('/indel'),
-    structure_prediction: structures && app('/fold'),
+    structure_prediction: structures && !ensemble && app('/fold'),
+    structure_ensemble: structures && !!ensemble && app('/ensemble'),
     cluster: embeds && app('/cluster'),
     hit_selection: embeds && app('/selection'),
   };

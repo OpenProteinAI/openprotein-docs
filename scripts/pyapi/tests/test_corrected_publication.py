@@ -5,6 +5,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+NOTEBOOKS = {
+    "Gibbs_conformer_sampling_tutorial.ipynb": "89c1b62d",
+    "Gibbs_constrained_sampling_allostery_tutorial.ipynb": "29a06d57",
+}
+
+
 class CorrectedPublicationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -72,7 +78,31 @@ class CorrectedPublicationTests(unittest.TestCase):
                     parts,
                 )
 
-    def test_jobs_exports_structure_prediction_future(self):
+    def test_notebooks_use_jobs_export(self):
+        old = "from openprotein.models import StructurePredictionFuture"
+        directory = Path("content/notebooks/tutorials/predict/structure-ensemble")
+        for filename, cell_id in NOTEBOOKS.items():
+            path = directory / filename
+            notebook = json.loads((ROOT / path).read_text())
+            source = "".join(
+                "".join(cell.get("source", [])) for cell in notebook["cells"]
+            )
+            self.assertNotIn(old, source)
+            cell = notebook["cells"][4]
+            self.assertEqual(cell["id"], cell_id)
+            if "StructurePredictionFuture" not in source:
+                continue
+            imports = ast.parse("".join(cell["source"]))
+            self.assertTrue(
+                any(
+                    isinstance(node, ast.ImportFrom)
+                    and node.module == "openprotein.jobs"
+                    and any(
+                        name.name == "StructurePredictionFuture" for name in node.names
+                    )
+                    for node in imports.body
+                )
+            )
         jobs = Path(sysconfig.get_paths()["purelib"]) / "openprotein/jobs/__init__.py"
         tree = ast.parse(jobs.read_text())
         self.assertTrue(

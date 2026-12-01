@@ -603,8 +603,8 @@
    "module": "openprotein.base",
    "source": {
     "file": "openprotein/base.py",
-    "line": 172,
-    "end": 488
+    "line": 175,
+    "end": 515
    },
    "members": [
     {
@@ -615,8 +615,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/base.py",
-      "line": 259,
-      "end": 275
+      "line": 266,
+      "end": 282
      },
      "signature": "(url, data=None, json=None, **kwargs)",
      "returns": null,
@@ -669,8 +669,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/base.py",
-      "line": 277,
-      "end": 289
+      "line": 284,
+      "end": 296
      },
      "signature": "(username, password)",
      "returns": null,
@@ -748,12 +748,12 @@
  ],
  "sdk": {
   "package": "openprotein-python",
-  "version": "0.18.2"
+  "version": "0.20.0"
  },
  "source": {
   "repository": "https://github.com/OpenProteinAI/openprotein-python",
-  "ref": "8a1da23492b02037001b1636807185dc72951c8f",
-  "tag": "v0.18.2"
+  "ref": "a2d2b483d039da0e0a1f3f88612c861c45db28c0",
+  "tag": "v0.20.0"
  },
  "generator": "scripts/pyapi + griffe 2.2.0"
 }

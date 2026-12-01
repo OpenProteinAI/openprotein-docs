@@ -1,8 +1,7 @@
 import type { SpecDocument } from './openapi-endpoints';
 
 // Models these docs leave out, though the API lists them.
-const HIDDEN = /^(?:gibbs|alphaflow|esmflow|bioemu)/i;
-const HIDDEN_TAG = 'ensemble';
+const HIDDEN = /^bioemu2(?:-|$)/i;
 const MODELS_PREFIX = '/api/v1/models/';
 const SCHEMA_REF = '#/components/schemas/';
 
@@ -10,8 +9,8 @@ export function isHiddenModelId(id: string): boolean {
   return HIDDEN.test(id);
 }
 
-export function isHiddenModel(model: { model_id: string; tags?: string[] | null }): boolean {
-  return isHiddenModelId(model.model_id) || !!model.tags?.includes(HIDDEN_TAG);
+export function isHiddenModel(model: { model_id: string }): boolean {
+  return isHiddenModelId(model.model_id);
 }
 
 /** `/api/v1/models/<model id>/…` */

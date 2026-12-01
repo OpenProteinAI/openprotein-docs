@@ -6,9 +6,9 @@ Generated — do not hand-edit. Regenerate with:
 .venv-pyapi/bin/python scripts/pyapi/generate.py --upstream
 ```
 
-Measured against `openprotein-python 0.18.2` (commit `8a1da23492b0`). These are reproduced faithfully in the rendered docs, because the docs are not the place to silently correct the SDK — but each is worth filing upstream.
+Measured against `openprotein-python 0.20.0` (commit `a2d2b483d039`). These are reproduced faithfully in the rendered docs, because the docs are not the place to silently correct the SDK — but each is worth filing upstream.
 
-## Return type drifts from the annotation (61)
+## Return type drifts from the annotation (106)
 
 napoleon prints the docstring's type, so the live Sphinx site published the left-hand
 column. `typing.List`/`Dict`/`Tuple`/`Set`/`Optional` spellings are normalised away first.
@@ -51,17 +51,62 @@ column. `typing.List`/`Dict`/`Tuple`/`Set`/`Optional` spellings are normalised a
 | `openprotein.jobs.MappedFuture.wait` | `Any` | `list[tuple[K, V]]` |
 | `openprotein.jobs.StreamingFuture.stream` | `Generator` | `Iterator[V]` |
 | `openprotein.jobs.StreamingFuture.wait` | `Any` | `list[V]` |
+| `openprotein.models.AbLang2.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.AlphaFlow.sample` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.AlphaFold2.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.BioEmu.sample` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.Boltz1.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.Boltz1x.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.Boltz2.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
 | `openprotein.models.BoltzGen.generate` | `StructureDesignFuture` | `futures.StructureDesignFuture` |
 | `openprotein.models.BoltzGenFuture.stream` | `Generator` | `Iterator[Complex]` |
 | `openprotein.models.BoltzGenFuture.wait` | `Any` | `list[tuple[K, V]]` |
+| `openprotein.models.ESM1.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.ESM2.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.ESMC.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.ESMFlow.sample` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.ESMFold.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.ESMFold2.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.ESMIF1.generate` | `SequenceGenerationFuture` | `futures.SequenceGenerationFuture` |
 | `openprotein.models.GPModel.crossvalidate` | `CrossvalidateFuture` | `futures.CrossvalidateFuture` |
+| `openprotein.models.Gibbs.sample` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.MiniFold.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
 | `openprotein.models.ModelsAPI.list_models` | `list of str or list of ModelMetadata` | `list[str] \| list[ModelMetadata]` |
+| `openprotein.models.OpenDDE.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.PoET.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.PoET.generate` | `SequenceGenerationFuture` | `futures.SequenceGenerationFuture` |
+| `openprotein.models.PoET.indel` | `IndelScoreFuture` | `futures.IndelScoreFuture` |
+| `openprotein.models.PoET.single_site` | `SingleSiteScoreFuture` | `futures.SingleSiteScoreFuture` |
+| `openprotein.models.PoET2.attn` | `AttentionFuture` | `futures.AttentionFuture` |
+| `openprotein.models.PoET2.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.PoET2.generate` | `SequenceGenerationFuture` | `futures.SequenceGenerationFuture` |
+| `openprotein.models.PoET2.indel` | `IndelScoreFuture` | `futures.IndelScoreFuture` |
+| `openprotein.models.PoET2.logits` | `LogitsFuture` | `futures.LogitsFuture` |
+| `openprotein.models.PoET2.score` | `LogLikelihoodFuture` | `futures.LogLikelihoodFuture` |
+| `openprotein.models.PoET2.single_site` | `SingleSiteScoreFuture` | `futures.SingleSiteScoreFuture` |
+| `openprotein.models.ProtSeq.attn` | `AttentionFuture` | `futures.AttentionFuture` |
+| `openprotein.models.ProtSeq.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.ProtSeq.logits` | `LogitsFuture` | `futures.LogitsFuture` |
+| `openprotein.models.ProtT5.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.ProteinLanguageModel.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.ProteinMPNN.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.ProteinMPNN.generate` | `SequenceGenerationFuture` | `futures.SequenceGenerationFuture` |
+| `openprotein.models.ProteinMPNN.score` | `LogLikelihoodFuture` | `futures.LogLikelihoodFuture` |
+| `openprotein.models.ProteinMPNN.single_site` | `SingleSiteScoreFuture` | `futures.SingleSiteScoreFuture` |
+| `openprotein.models.Protenix.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.ProtenixV2.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
 | `openprotein.models.RFdiffusion.generate` | `StructureDesignFuture` | `futures.StructureDesignFuture` |
 | `openprotein.models.RFdiffusionFuture.stream` | `Generator` | `Iterator[Complex]` |
 | `openprotein.models.RFdiffusionFuture.wait` | `Any` | `list[tuple[K, V]]` |
+| `openprotein.models.RosettaFold3.fold` | `StructurePredictionFuture` | `futures.StructurePredictionFuture` |
+| `openprotein.models.RotaProt.attn` | `AttentionFuture` | `futures.AttentionFuture` |
+| `openprotein.models.RotaProt.embed` | `EmbeddingFuture` | `futures.EmbeddingFuture` |
+| `openprotein.models.RotaProt.logits` | `LogitsFuture` | `futures.LogitsFuture` |
 | `openprotein.models.StructureGenerationFuture.stream` | `Generator` | `Iterator[Complex]` |
 | `openprotein.models.StructureGenerationFuture.wait` | `Any` | `list[tuple[K, V]]` |
 | `openprotein.models.StructureGenerativeModel.generate` | `StructureDesignFuture` | `futures.StructureDesignFuture` |
+| `openprotein.molecules.Structure.phi_psi` | `np.ndarray` | `npt.NDArray[np.float64]` |
+| `openprotein.molecules.Structure.rmsf` | `np.ndarray` | `npt.NDArray[np.float64]` |
 | `openprotein.predictor.PredictionResultFuture.get` | `np.ndarray` | `tuple[np.ndarray, np.ndarray]` |
 | `openprotein.predictor.PredictionResultFuture.get` | `np.ndarray` | `tuple[np.ndarray, np.ndarray]` |
 | `openprotein.predictor.PredictionResultFuture.get_item` | `np.ndarray` | `tuple[np.ndarray, np.ndarray]` |
@@ -85,8 +130,8 @@ documented parameter with no type.
 ```
 openprotein/align/align.py:437: Parameter 'job' does not appear in the function signature
 openprotein/align/align.py:453: Parameter 'job' does not appear in the function signature
-openprotein/base.py:260: No matching parameter for '\*\*kwargs'
-openprotein/base.py:260: Parameter '\*\*kwargs' does not appear in the function signature
+openprotein/base.py:267: No matching parameter for '\*\*kwargs'
+openprotein/base.py:267: Parameter '\*\*kwargs' does not appear in the function signature
 openprotein/embeddings/embeddings.py:158: Parameter 'model_id' does not appear in the function signature
 ```
 
@@ -124,7 +169,7 @@ return description is indented under the underline so the whole line reads as th
 | `openprotein.predictor.PredictorModel.get_assay` | `-> return` | `Assay dataset used for train job.` | `AssayDataset: Assay dataset used for train job.` |
 | `openprotein.svd.SVDModel.fit_umap` | `sequences` | `List[bytes]` | `list[bytes] \| list[str] \| None` |
 
-## Methods with an annotated return type and no `Returns:` section (312)
+## Methods with an annotated return type and no `Returns:` section (275)
 
 Not a defect in the SDK so much as a gap: `autodoc_typehints_description_target =
 "documented"` meant the live site **withheld** these return types, because only a
@@ -259,41 +304,31 @@ the two agree.
 - `openprotein.jobs.UMAPFitFuture.transform`
 - `openprotein.jobs.UMAPFitFuture.unit`
 - `openprotein.jobs.UMAPFitFuture.wait`
-- `openprotein.models.AbLang2.embed`
 - `openprotein.models.AbLang2.fit_gp`
 - `openprotein.models.AbLang2.fit_svd`
 - `openprotein.models.AbLang2.fit_umap`
 - `openprotein.models.AbLang2.logits`
 - `openprotein.models.AbLang2.single_site`
-- `openprotein.models.AlphaFold2.fold`
-- `openprotein.models.Boltz1.fold`
-- `openprotein.models.Boltz2.fold`
 - `openprotein.models.BoltzGenFuture.get`
 - `openprotein.models.BoltzGenFuture.get_item`
 - `openprotein.models.ESM1.attn`
-- `openprotein.models.ESM1.embed`
 - `openprotein.models.ESM1.fit_gp`
 - `openprotein.models.ESM1.fit_svd`
 - `openprotein.models.ESM1.fit_umap`
 - `openprotein.models.ESM1.logits`
 - `openprotein.models.ESM1.single_site`
 - `openprotein.models.ESM2.attn`
-- `openprotein.models.ESM2.embed`
 - `openprotein.models.ESM2.fit_gp`
 - `openprotein.models.ESM2.fit_svd`
 - `openprotein.models.ESM2.fit_umap`
 - `openprotein.models.ESM2.logits`
 - `openprotein.models.ESM2.single_site`
 - `openprotein.models.ESMC.attn`
-- `openprotein.models.ESMC.embed`
 - `openprotein.models.ESMC.fit_gp`
 - `openprotein.models.ESMC.fit_svd`
 - `openprotein.models.ESMC.fit_umap`
 - `openprotein.models.ESMC.logits`
 - `openprotein.models.ESMC.single_site`
-- `openprotein.models.ESMFold.fold`
-- `openprotein.models.ESMFold2.fold`
-- `openprotein.models.ESMIF1.generate`
 - `openprotein.models.ESMIF1.score`
 - `openprotein.models.ESMIF1.single_site`
 - `openprotein.models.GP.fit`
@@ -310,7 +345,6 @@ the two agree.
 - `openprotein.models.GPModel.score`
 - `openprotein.models.GPModel.single_site`
 - `openprotein.models.GPModel.training`
-- `openprotein.models.MiniFold.fold`
 - `openprotein.models.Model.attn`
 - `openprotein.models.Model.embed`
 - `openprotein.models.Model.fold`
@@ -321,38 +355,21 @@ the two agree.
 - `openprotein.models.Model.score`
 - `openprotein.models.Model.single_site`
 - `openprotein.models.ModelsAPI.get_model`
-- `openprotein.models.OpenDDE.fold`
-- `openprotein.models.PoET.embed`
 - `openprotein.models.PoET.fit_gp`
 - `openprotein.models.PoET.fit_svd`
 - `openprotein.models.PoET.fit_umap`
-- `openprotein.models.PoET.generate`
-- `openprotein.models.PoET.indel`
 - `openprotein.models.PoET.logits`
 - `openprotein.models.PoET.score`
-- `openprotein.models.PoET.single_site`
-- `openprotein.models.PoET2.attn`
-- `openprotein.models.PoET2.embed`
 - `openprotein.models.PoET2.fit_gp`
 - `openprotein.models.PoET2.fit_svd`
 - `openprotein.models.PoET2.fit_umap`
-- `openprotein.models.PoET2.generate`
-- `openprotein.models.PoET2.indel`
-- `openprotein.models.PoET2.logits`
-- `openprotein.models.PoET2.score`
-- `openprotein.models.PoET2.single_site`
-- `openprotein.models.ProtSeq.attn`
-- `openprotein.models.ProtSeq.embed`
 - `openprotein.models.ProtSeq.fit_gp`
 - `openprotein.models.ProtSeq.fit_svd`
 - `openprotein.models.ProtSeq.fit_umap`
-- `openprotein.models.ProtSeq.logits`
-- `openprotein.models.ProtT5.embed`
 - `openprotein.models.ProtT5.fit_gp`
 - `openprotein.models.ProtT5.fit_svd`
 - `openprotein.models.ProtT5.fit_umap`
 - `openprotein.models.ProteinLanguageModel.attn`
-- `openprotein.models.ProteinLanguageModel.embed`
 - `openprotein.models.ProteinLanguageModel.fit_gp`
 - `openprotein.models.ProteinLanguageModel.fit_svd`
 - `openprotein.models.ProteinLanguageModel.fit_umap`
@@ -361,21 +378,11 @@ the two agree.
 - `openprotein.models.ProteinLanguageModel.logits`
 - `openprotein.models.ProteinLanguageModel.score`
 - `openprotein.models.ProteinLanguageModel.single_site`
-- `openprotein.models.ProteinMPNN.embed`
-- `openprotein.models.ProteinMPNN.generate`
-- `openprotein.models.ProteinMPNN.score`
-- `openprotein.models.ProteinMPNN.single_site`
-- `openprotein.models.Protenix.fold`
-- `openprotein.models.ProtenixV2.fold`
 - `openprotein.models.RFdiffusionFuture.get`
 - `openprotein.models.RFdiffusionFuture.get_item`
-- `openprotein.models.RosettaFold3.fold`
-- `openprotein.models.RotaProt.attn`
-- `openprotein.models.RotaProt.embed`
 - `openprotein.models.RotaProt.fit_gp`
 - `openprotein.models.RotaProt.fit_svd`
 - `openprotein.models.RotaProt.fit_umap`
-- `openprotein.models.RotaProt.logits`
 - `openprotein.models.SVD.fit`
 - `openprotein.models.SVD.fit_transform`
 - `openprotein.models.SVD.list`
@@ -392,6 +399,7 @@ the two agree.
 - `openprotein.models.SVDModel.score`
 - `openprotein.models.SVDModel.single_site`
 - `openprotein.models.SVDModel.transform`
+- `openprotein.models.StructureEnsemblePredictionModel.fold`
 - `openprotein.models.StructureGenerationFuture.get`
 - `openprotein.models.StructureGenerationFuture.get_item`
 - `openprotein.models.StructurePredictionModel.fold`

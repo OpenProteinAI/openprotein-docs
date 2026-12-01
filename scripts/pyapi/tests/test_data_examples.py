@@ -103,7 +103,7 @@ class Fixture:
         if kind == "prompts":
             return (
                 response(content=self.replicates)
-                if suffix == ["download"]
+                if suffix == ["content"]
                 else response(self.prompts[id])
             )
         raise AssertionError(path)
