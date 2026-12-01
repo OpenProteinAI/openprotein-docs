@@ -1,6 +1,6 @@
 {
  "oracle_version": "0.16.1",
- "sdk_version": "0.20.0",
+ "sdk_version": "0.20.1",
  "note": "Reviewed SDK, curation, and extraction differences from the frozen Sphinx reference in golden/. Unlisted differences remain unexpected; update only after source and historical-link review.",
  "members_added": {
   "openprotein.align.MSAFuture": [
@@ -107,6 +107,7 @@
    "alphaflow_md_distilled_v1",
    "alphafold2",
    "bioemu",
+   "bioemu2",
    "bioemu_v1_1",
    "boltz1",
    "boltz1x",

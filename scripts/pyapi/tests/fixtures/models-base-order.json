@@ -18,6 +18,12 @@
     ]
   },
   {
+    "model": "BioEmu2",
+    "models": [
+      "bioemu2"
+    ]
+  },
+  {
     "model": "RFdiffusion",
     "models": [
       "rfdiffusion"

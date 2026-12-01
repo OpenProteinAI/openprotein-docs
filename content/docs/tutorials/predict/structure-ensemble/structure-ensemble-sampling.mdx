@@ -1,0 +1,695 @@
+---
+title: "Sample and explore protein conformational ensembles"
+sidebarTitle: Sample conformations
+description: "Generate and analyze single and multi-chain conformational ensembles using Gibbs and BioEmu2"
+---
+
+Proteins are not rigid structures. They shift across conformations to carry out biological functions. Gibbs is OpenProtein.AI's newest foundation model for predicting protein conformational ensembles. Gibbs is able 
+to sample ensembles with near-molecular dynamics (MD) accuracy, at $10^6\times$ lower computational cost than traditional MD. Although Gibbs is trained only on single-chain proteins, Gibbs generalizes to 
+multimeric complexes, having learned general rules of protein motion. 
+
+In this tutorial, we will learn to use Gibbs (and other models, like BioEmu2) to sample and analyze the conformational ensemble of a cystine-dense peptide (CDP). CDPs are small, cysteine-rich miniproteins that 
+have recently emerged as attractive scaffolds for therapeutics due to their ability to drug difficult targets with high affinity and low immunogenicity. We will then learn how to use Gibbs to sample a simple 
+multimeric complex.
+
+## Sample a single-chain protein using Gibbs 
+
+### Inputs
+
+Gibbs requires as input a reference structure, the evolutionary context (which we provide through PoET-2 sequence embeddings), and a temperature. It can optionally also take structural constraints. To learn more, see 
+[Concepts > Structural ensembles](/concepts/proteins/conformational-ensemble/) and the [How-to > Sample a structural ensemble (coming soon)]() guide for more detail on how sampling works and what each setting controls. 
+
+Before we start, first download [`6okd_c_ref.pdb`](/_static/data/6okd_c_ref.pdb). This is chain C of [PDB entry 6OKD](https://www.rcsb.org/structure/6OKD), which we've already extracted and prepped for this tutorial. 
+
+<Callout type = "info" title = "Note">
+If you haven't already, check out the [Quickstart](/quickstart) guide on how to get started on the app or on using our Python API. 
+</Callout> 
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+    <Steps>
+      <Step>
+        Go to **Tools > Structure ensemble**. Click the pencil to name the job `6OKD Gibbs`, so that we can find it again later in **Jobs**.
+        ![Structure ensemble tool with the Gibbs model selected and default ensemble settings, before a reference structure is loaded](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/input.png)
+      </Step>
+      <Step>
+        In the **Reference structure** box, click on **Upload a structure file** and select the `6okd_c_ref.pdb` file. We can inspect our reference structure in the structure viewer. 
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab value="Python">
+    You should already have the Python client installed. We will also need some additional libraries for analysis and visualization. We can install them with: 
+
+    ```bash
+    pip install numpy matplotlib molviewspec umap-learn networkx
+    ```
+    - `numpy` and `matplotlib` are used for the structural analysis and plots below.
+    - `molviewspec` renders the 3D structures inside the notebook with Mol*.
+    - `umap-learn` (imported as `umap`) is used to lay out the sampled conformations in the UMAP analysis below.
+    - `networkx` orders conformations for a smoother animation export, further below.
+
+    First, import the additional libraries, and connect to a session. 
+
+    ```python
+    from pathlib import Path
+
+    import matplotlib.pyplot as plt
+    import molviewspec as mvs
+    import networkx as nx
+    import numpy as np
+    import umap
+    from matplotlib.colors import to_hex
+
+    import openprotein
+    from openprotein.molecules import Complex, Structure
+
+    session = openprotein.connect()
+    ```
+
+    Then, use `Structure.from_filepath` to load the reference structure. 
+    
+    ```python
+    [monomer_protein] = Structure.from_filepath("6okd_c_ref.pdb")[0].get_proteins().values()  # the file holds a single chain
+    monomer = Complex({"C": monomer_protein})
+    monomer_sequence = monomer_protein.sequence.decode()
+
+    print("sequence:", monomer_sequence)
+    print("length  :", len(monomer_sequence))
+    ```
+
+    Expected output:
+
+    ```text
+    sequence: GSREGCASRCMKYNDELEKCEARMMSMSNTEEDCEQELEDLLYCLDHCHSQ
+    length  : 51
+    ```
+
+    We can visualize our structure using Mol*. 
+
+    ```python
+    CHAIN_COLORS = {"A": "#4C78A8", "B": "#F58518"}  # used later, for the multi-chain vignette
+
+
+    def show(
+        *layers: tuple[Complex, str | dict[str, str], float], height: int = 450
+    ) -> None:
+        """Draw complexes together in one Mol* viewer, as cartoons.
+
+        Each layer is (complex, color, opacity). The color is one color, or a
+        {chain id: color} dict.
+        """
+        builder = mvs.create_builder()
+        files = {}
+        for i, (molecule, color, opacity) in enumerate(layers):
+            name = f"structure_{i}.pdb"
+            files[name] = molecule.to_string(format="pdb").encode()
+            structure = builder.download(url=name).parse(format="pdb").model_structure()
+            cartoon = structure.component(selector="polymer").representation(type="cartoon")
+            if isinstance(color, dict):
+                for chain, c in color.items():
+                    cartoon.color(
+                        color=c, selector=mvs.ComponentExpression(auth_asym_id=chain)
+                    )
+            else:
+                cartoon.color(color=color)
+            if opacity < 1:
+                cartoon.opacity(opacity=opacity)
+        builder.molstar_notebook(data=files, width=800, height=height)
+
+    show((monomer, "#4C78A8", 1.0), height=380)
+    ```
+
+  </Tab>
+</Tabs>
+
+### Build an MSA and a prompt
+
+Gibbs conditions on a PoET-2 embedding of the protein's evolutionary context. Before sampling, we build two things from the reference sequence:
+- An **MSA** of homologs of the sequence.
+- A **prompt**, a set of sequences sampled from that MSA, which the platform embeds with PoET-2.
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+    <Steps>
+      <Step>
+        In the settings panel on the right, from the **Model** dropdown, keep the default selection of `Gibbs`.
+      </Step> 
+      <Step>
+        Under **Ensemble settings > Prompt conditioning**, keep the default selection of `Auto · Homology search`. With this option, Gibbs automatically searches for homologs of the reference sequence, builds the MSA, and samples a prompt  when you submit the job.
+    </Step>
+  </Steps>
+  </Tab>
+  <Tab value="Python">
+    Build the MSA from the reference sequence, and wait for it to complete. This may take a few minutes. 
+
+    ```python
+    monomer_msa = session.align.create_msa(seed=monomer_sequence)
+    print("MSA:", monomer_msa.id)
+    monomer_msa.wait_until_done(verbose=True)
+    ```
+
+    Sample a prompt from the MSA. Here, we use `num_ensemble_prompts=10` to sample ten independent sets of homologs and average over them:
+
+    ```python
+    monomer_prompt = monomer_msa.sample_prompt(num_ensemble_prompts=10, random_seed=42)
+    print("prompt:", monomer_prompt.id)
+    monomer_prompt.wait_until_done(verbose=True)
+    ```
+
+    Note that `random_seed=42` applies to this *prompt* sampling step and not the *structural* sampling that will be done in the next step by Gibbs.
+
+    Each job — the MSA, the prompt, and the sampling job in the next step — has a job ID. Keep a note of each one: pasting a job ID into `session.load_job(job_id)` lets you pick up where you left off without recomputing anything.
+  </Tab>
+</Tabs>
+
+### Generate samples
+
+In addition to the PoET-2 embedding, Gibbs takes as input: 
+
+- **Number of conformations to sample**. We will set this to 100, which should be enough for a good first look at how the ensemble sits around the reference.
+- **Temperature** — sampling temperature in Kelvin. Higher temperatures give broader ensembles. We will use the default value of `300` K.
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+    <Steps>
+      <Step>
+         In the settings panel on the right, set **Conformations** to `100`.
+      </Step>
+      <Step>
+        Leave **Temperature** at its default, `300` K.
+      </Step>
+      <Step>
+        Click **Predict**. The job runs asynchronously — you can navigate away and come back to it from **Jobs**.
+      </Step>
+    </Steps>
+        ![6OKD chain C loaded as the reference structure and Gibbs settings configured](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_gibbs_loaded.png)
+  </Tab>
+  <Tab value="Python">
+
+    We first select the Gibbs model, then define its input. An ensemble is described by a `gibbs_model.Input`, which specifies:
+
+    - `reference_structure` — the structure to sample around. PDB or mmCIF text, a `Protein`, `Complex` or `Structure` object, or a finished fold job. We will use `monomer` here.
+    - `prompt` — the prompt built from this protein's MSA. We will use the previously created `monomer_prompt` here.
+    - `temperature` — optional, in Kelvin. By default, this is set to `300`. 
+
+    `gibbs_model.sample` takes a *list* of inputs, so a single call can sample several proteins, or the same protein at several temperatures, in one job. `num_samples` is the number of conformations to generate for each input. Set this to `100`:
+
+    ```python
+    gibbs_model = session.models.gibbs
+    monomer_job = gibbs_model.sample(
+        [gibbs_model.Input(reference_structure=monomer, prompt=monomer_prompt)],
+        num_samples=100,
+    )
+    print("ensemble:", monomer_job.id)
+    ```
+  </Tab>
+</Tabs>
+
+## Analyze the predicted ensemble
+
+The predicted ensemble is a set of models corresponding to conformations. 
+
+<Callout type = "info" title = "Note">
+Models returned by Gibbs are indexed arbitrarily and do not follow successive frames of a trajectory. Also, Gibbs draws conformations stochastically, so the ensemble itself and the 
+exact RMSD or RMSF curves will differ from run to run, even with the same seed. 
+</Callout> 
+
+### Fetch the results
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+    After the job has completed, the results will be displayed on the same page. Alternatively, we can open the finished job by clicking **Jobs** on the top navigation bar. This will bring up the 
+    **Results** view comprising three panels: **Conformations**, **Per residue flexibility (RMSF)**, and **Structure**. Use the **Export** button on the top right to save the results to your computer.
+
+    ![Results main view](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_results_analysis.png)
+
+    Besides the analysis and predicted structures from the results, the inputs to the model can be viewed by clicking the **View** button at the top left of the main **Results** page, and selecting **Input**. 
+    This will display the reference structure and sequence and PoET-2 prompt context.
+
+    ![Results page Input view](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_results_inputs.png)
+
+  </Tab>
+  <Tab value="Python">
+    When the run is finished, `monomer_job` returns an ensemble as a `Structure`, with one `Complex` per conformation. 
+
+    ```python
+    monomer_ens = monomer_job.wait(verbose=True)[0]
+    n_residues = len(monomer_ens[0].get_protein(chain_id="C"))
+    print(f"{len(monomer_ens)} conformations, {n_residues} residues each")
+    ```
+
+    Expected output:
+
+    ```text
+    100 conformations, 51 residues each
+    ```
+
+  </Tab>
+</Tabs>
+
+### Distribution over conformations
+
+There are several useful plots that can help us to visualize the distribution over the conformations that we have sampled. 
+- **UMAP**: This 2D projection reflects distances between conformers. Here, we also color each conformer by its distance (root mean square deviation, RMSD) to the reference.
+- **PCA**: Like the UMAP, the PCA is also a 2D projection, and is often used to analyze collective motions to characterize MD simulations 
+- **Tree**: This visualizes the conformations as a dendrogram. 
+- **Ramachandran plot**: This visualizes the distribution over the per-residue backbone dihedral angles (φ, ψ). It shows whether the sampled backbone stays in favorable, physically realistic regions. 
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+
+    The **Conformations** tab visualizes the distribution over the sampled conformations. Hover over any point (or leaf) to see its model index, RMSD to the reference, radius of gyration, 
+    and its structure in the adjacent structure panel.
+
+    ![Four visualization plots](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_results_4plots.png)
+
+  </Tab>
+  <Tab value="Python">
+
+    First, let's visualize our output as a UMAP. To do this, we will first pre-calculate the pair-wise RMSD between each 
+    pair of monomers, and pass this distance matrix to the `umap.UMAP`. To color each point by its distance to the reference structure, 
+    we will also need to calculate the RMSD with respect to `monomer`. To calculate the RMSD between two structures, we can use 
+    `Complex.rmsd`, which internally handles the superposition. Note however, that it assumes that the two proteins have the 
+    same residues in the same order. 
+
+    ```python
+    # calculate pair-wise RMSD
+    n = len(monomer_ens)
+    D = np.zeros((n, n))
+    for i in range(n):
+        for j in range(i + 1, n):
+            D[i, j] = D[j, i] = monomer_ens[i].rmsd(monomer_ens[j], backbone_only="CA")
+
+    embedding = umap.UMAP(
+        metric="precomputed", n_neighbors=15, min_dist=0.1, random_state=42
+    ).fit_transform(D)
+
+    # Calculate RMSD to the reference structure
+    monomer_rmsds = [m.rmsd(monomer, backbone_only = "CA") for m in monomer_ens]
+  
+    # Plot
+    fig, ax = plt.subplots(figsize=(5, 5))
+    points = ax.scatter(*embedding.T, s=14, c=monomer_rmsds, cmap="viridis")
+    fig.colorbar(points, ax=ax, label="RMSD to reference (Å)")
+    ax.set_xlabel("UMAP 1")
+    ax.set_ylabel("UMAP 2")
+    ax.set_title("6OKD chain C: Gibbs conformational landscape")
+    fig.tight_layout()
+    ```
+    
+    Next, let's visualize the Ramachandran plot. The convenience function `Structure.phi_psi` calculates the phi and psi angles of 
+    each residue in every model. 
+
+    ```python
+    angles = monomer_ens.phi_psi().reshape(-1, 2) # calculate the phi and psi angles
+    angles = angles[~np.isnan(angles).any(axis=1)]
+    phi, psi = angles[:, 0], angles[:, 1]
+
+    # plot 
+    fig, ax = plt.subplots(figsize=(4, 4))
+    ax.hist2d(phi, psi, bins=72, range=[[-180, 180], [-180, 180]], cmap="Greys")
+    ax.set_xlabel("φ (°)")
+    ax.set_ylabel("ψ (°)")
+    ax.set_title("6OKD chain C: Ramachandran density (Gibbs)")
+    ax.set_box_aspect(1)
+    fig.tight_layout()
+    ```
+
+  </Tab>
+</Tabs>
+
+### RMSF
+
+The **RMSF**, or root mean square fluctuation, measures per-residue flexibility across the ensemble. In 6OKD, the termini and the loops between its three disulfide-bonded segments show the 
+highest RMSF, while the parts of the backbone held by a disulfide bond tend to vary less.
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+    The **RMSF** plot shows the per-residue flexibility across the ensemble. Hover over different residues to highlight the corresponding residue in the **Ramachandran plot** and **Structure viewer**. 
+
+  </Tab>
+  <Tab value="Python">
+
+    The convenience function `Structure.rmsf` calculates and returns the RMSF of the 
+    alpha carbon of each residue over the models. 
+
+    ```python
+
+    def plot_rmsf(ens: Structure, title: str) -> None:
+        """Helper function to plot per-residue CA RMSF (Å) across the conformations,
+        one panel per chain.
+
+        `Structure.rmsf` superposes the conformations internally and returns one
+        array, concatenated across chains in the order `get_proteins()` gives them;
+        split it back into per-chain segments to plot.
+        """
+        chain_ids = list(ens[0].get_proteins())
+        chain_lengths = [len(ens[0].get_protein(chain_id=c)) for c in chain_ids]
+        bounds = np.cumsum([0, *chain_lengths])
+        rmsf = ens.rmsf()  # calculate the rmsf
+
+        # squeeze=False keeps axes 2D even when there is only one chain
+        fig, axes = plt.subplots(
+            1, len(chain_ids), figsize=(12, 3), sharey=True, squeeze=False
+        )
+        for ax, chain_id, start, end in zip(
+            axes[0], chain_ids, bounds[:-1], bounds[1:], strict=True
+        ):
+            chain_rmsf = rmsf[start:end]
+            residues = np.arange(1, len(chain_rmsf) + 1)
+            color = CHAIN_COLORS.get(chain_id, "grey")
+            ax.plot(residues, chain_rmsf, color=color)
+            ax.fill_between(residues, chain_rmsf, alpha=0.2, color=color)
+            ax.set_xlabel(f"Residue (chain {chain_id})")
+        axes[0, 0].set_ylabel("CA RMSF (Å)")
+        fig.suptitle(title)
+        fig.tight_layout()
+
+    plot_rmsf(
+        monomer_ens, "6OKD chain C: flexibility across 100 conformations"
+    )
+    ```
+  </Tab>
+</Tabs>
+
+### Structure viewer
+
+Of course, we should also inspect the actual output structures. 
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+
+    The **Structure viewer** shows the predicted structure of selected conformations. To enter a full-page structure viewer, click on the **Fullscreen** button on the right of the structure viewer panel to toggle 
+    to the expanded viewport. Return to the three-panel results view by clicking on the same button again. Step through the sampled structures by index using the forward and backward arrow buttons, or type the index 
+    to **Show** in the box, or use the Model Index slider in the right-side tool bar.
+
+    We can also click **Select all** to overlay all the predicted structures together, as well as show or hide the reference structure by toggling the **eye** icon next to the Reference entry in the Legend.
+
+    ![Results page Structure view](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_results_structure.png)
+
+    Besides the analysis and predicted structures from the results, the inputs to the model can be viewed by clicking the **View** button at the top left of the main **Results** page, and selecting **Input**. 
+    This will display the reference structure and sequence and PoET-2 prompt context.
+
+    ![Results page Input view](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_results_inputs.png)
+
+  </Tab>
+  <Tab value="Python">
+    
+    To visualize the actual structures, we can build on the Mol* helper we had above. 
+
+    ```python 
+    def show_ensemble(
+        ens: Structure, reference: Complex, colors: dict[str, str] | None = None
+    ) -> None:
+        """Every conformation overlaid on the reference, which is drawn in grey.
+
+        Conformations are colored first to last, or by chain when `colors` is given.
+        """
+        n = len(ens)
+        layers = [(reference, "lightgrey", 0.6)]
+        for i, conformation in enumerate(ens):
+            color = colors or to_hex(plt.cm.viridis(i / max(n - 1, 1)))
+            layers.append((conformation, color, 0.6))
+        show(*layers)
+
+    show_ensemble(monomer_ens, monomer)
+    ```
+
+    We can also export the ensemble as a multi-model PDB file for visualization in PyMOL, ChimeraX or VMD. 
+
+    ```python
+    OUT_DIR = Path("ensembles")
+    OUT_DIR.mkdir(exist_ok=True)
+    (OUT_DIR / "6OKD_C_gibbs_ensemble.pdb").write_text(monomer_ens.to_string(format="pdb"))
+    ```
+    
+    We can also make a simple animation by stepping through conformations through an (approximate) Hamiltonian circuit. 
+
+    ```python
+    def hamiltonian_order(D: np.ndarray) -> list[int]:
+        """A visiting order through every conformation that keeps neighboring frames
+        structurally close, for smoother playback than the arbitrary sampling order.
+
+        Treats D as a complete graph of pairwise RMSDs and approximates the shortest
+        Hamiltonian circuit through it (Christofides); drops the closing return-to-start step.
+        """
+        g = nx.from_numpy_array(D)
+        order = nx.algorithms.approximation.christofides(g)
+        return order[:-1]
+
+    order = hamiltonian_order(D)
+
+    # reorder ensemble using visiting order 
+    animation_ens = Structure([monomer_ens[i] for i in order], name=monomer_ens.get_name())
+    ```
+
+  </Tab>
+</Tabs>
+
+
+## Sample and compare with BioEmu2
+
+To see how the Gibbs ensemble compares to another ensemble-generation method, let's also generate an ensemble with BioEmu2. 
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+    <Steps>
+      <Step>
+        Start a new **Structure ensemble** job. Click the pencil next to the name to rename it — for example, `6OKD BioEmu2 ensemble` 
+      </Step>
+      <Step>
+        Upload `6okd_c_ref.pdb` again, as the reference structure.
+      </Step>
+      <Step>
+        Click the **Model** field in the **Tool settings** panel on the right to open the model browser. Select **BioEmu2** under the **BioEmu** family. Everything else about the job works the same way as for Gibbs.
+      </Step>
+      <Step>
+        Under **Ensemble settings**, leave **MSA** on its default, `Auto · Homology search`. BioEmu2 does not expose a **Temperature** setting.
+      </Step>
+      <Step>
+        Set **Conformations** to `100`, to match the Gibbs ensemble above.
+        ![BioEmu2 input configuration](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_bioemu2_loaded.png)
+      </Step>
+      <Step>
+        Under **Advanced**, keep all the default settings. Click **Predict**.
+      </Step>
+      <Step>
+        Open the finished job from **Jobs**. Inspect the results as previously shown in the Gibbs example. 
+        ![BioEmu2 results](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_bioemu2_results.png)
+      </Step>
+      <Step>
+        To overlay the earlier Gibbs ensemble with the current BioEmu2 results, hover over the left edge of the screen to slide the left panel out. Click on the **Ensembles** tab (leaf icon next to folder icon for Projects), then locate our previous Gibbs job `6OKD ensemble tutorial` and click the `＋` button to *Compare with this ensemble*. 
+        ![Overlay ensembles](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_bioemu2_results_overlaygibbs.png)
+        The Gibbs ensemble will then be plotted in a different color along with the BioEmu2 results. 
+        ![BioEmu2, Gibbs ensemble overlay](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/6okd_bioemu2_gibbs_results_ramachandran.png)
+      </Step>
+  </Steps>
+  </Tab>
+  <Tab value="Python">
+
+    BioEmu2 (in equilibrium mode) conditions only on the sequence and MSA of a protein. We can reuse `monomer_sequence` and `monomer_msa` from above.
+
+    ```python
+    bioemu2_model = session.models.bioemu2
+    bioemu2_job = bioemu2_model.sample(
+        [bioemu2_model.Input(sequence=monomer_sequence, msa=monomer_msa)],
+        n_samples=100,
+    )
+    print("ensemble:", bioemu2_job.id)
+    raw_bioemu2_ens = bioemu2_job.wait(verbose=True)[0]
+    ```
+
+    BioEmu2 returns the one chain as chain `A`. We can relabel it to `C` to match the reference. 
+
+    ```python
+    bioemu2_ens = Structure(
+        [Complex({"C": m.get_protein(chain_id="A")}) for m in raw_bioemu2_ens]
+    )
+    ```
+
+    To visualize both ensembles in the same **UMAP**, we need to calculate the pairwise Cα RMSD between all conformations across both ensembles. 
+
+    ```python
+    ENSEMBLES = {"Gibbs": monomer_ens, "BioEmu2": bioemu2_ens}
+    MODEL_COLORS = {"Gibbs": "#CB496B", "BioEmu2": "#2E86AB"}
+    
+    all_conformations = list(monomer_ens) + list(bioemu2_ens)
+    model_labels = np.array(["Gibbs"] * len(monomer_ens) + ["BioEmu2"] * len(bioemu2_ens))
+
+    # Compute pair-wise RMSD
+    n = len(all_conformations)
+    D = np.zeros((n, n))
+    for i in range(n):
+        for j in range(i + 1, n):
+            D[i, j] = D[j, i] = all_conformations[i].rmsd(all_conformations[j], backbone_only="CA")
+
+    # Fit UMAP
+    embedding = umap.UMAP(
+        metric="precomputed", n_neighbors=15, min_dist=0.1, random_state=42
+    ).fit_transform(D)
+
+    # Plot
+    fig, ax = plt.subplots(figsize=(5, 5))
+    for name in ENSEMBLES:
+        xy = embedding[model_labels == name]
+        ax.scatter(*xy.T, s=14, color=MODEL_COLORS[name], label=name)
+    ax.set_xlabel("UMAP 1")
+    ax.set_ylabel("UMAP 2")
+    ax.set_title("6OKD chain C: Gibbs vs. BioEmu2 conformational landscape")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    ```
+    
+    To compare **per-residue RMSF**, we can call `Structure.rmsf()` on each ensemble. 
+
+    ```python
+    residues = np.arange(1, n_residues + 1)
+    fig, ax = plt.subplots(figsize=(8, 3))
+    for name, ens in ENSEMBLES.items():
+        rmsf = ens.rmsf()
+        ax.plot(residues, rmsf, color=MODEL_COLORS[name], label=name)
+        ax.fill_between(residues, rmsf, alpha=0.15, color=MODEL_COLORS[name])
+    ax.set_xlabel("Residue")
+    ax.set_ylabel("CA RMSF (Å)")
+    ax.set_title("6OKD chain C: flexibility across 100 conformations")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    ```
+
+    Similarly, for the **Ramachandran plot**, we can call `Structure.phi_psi()` for each ensemble. 
+
+    ```python
+    fig, axes = plt.subplots(1, 2, figsize=(8, 4), sharex=True, sharey=True)
+    for ax, name in zip(axes, ENSEMBLES):
+        angles = ENSEMBLES[name].phi_psi().reshape(-1, 2)
+        angles = angles[~np.isnan(angles).any(axis=1)]
+        phi, psi = angles[:, 0], angles[:, 1]
+        ax.hist2d(phi, psi, bins=72, range=[[-180, 180], [-180, 180]], cmap="Greys")
+        ax.set_xlabel("φ (°)")
+        ax.set_title(name, color=MODEL_COLORS[name])
+        ax.set_box_aspect(1)
+    axes[0].set_ylabel("ψ (°)")
+    fig.suptitle("6OKD chain C: Ramachandran density")
+    fig.tight_layout()
+    ```
+
+  </Tab>
+</Tabs>
+
+## Sample a multimer with Gibbs
+
+The same workflow can be used to sample a protein complex, with any number of chains. Multi-chain proteins can be specified using the chain break token `:`.
+
+For this part of the tutorial, we will use [5V8Z](https://www.rcsb.org/structure/5V8Z), the D-domain of human ERp29, an ER-resident folding chaperone, in complex with the P-domain of calmegin, a testis-specific homolog of the lectin chaperone 
+calnexin. The complex comprises:
+- the **ERp29 D-domain** (chain A, 97 resolved residues)
+- the **calmegin P-domain** (chain B, 27 resolved residues) — a short peptide, largely disordered outside the tip that docks onto ERp29
+
+5V8Z's asymmetric unit holds two copies of this complex; we will keep only chains A and B, dropping the duplicate copy (chains C and D). For this tutorial, we will sample `50` conformations. 
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+    <Steps>
+      <Step>
+        Start a new **Structure ensemble** job and, in the **Reference structure** box, type `/pdb 5V8Z` and press enter.
+      </Step>
+      <Step>
+        Remove chains C and D by clicking the `×` at the top-right corner.
+      </Step>
+      <Step>
+        Leave **Prompt conditioning** on `Auto · Homology search` — Gibbs detects the two remaining chains and builds a paired MSA and prompt across them, the same as joining the sequences with `:` on the Python side.
+      </Step>
+      <Step>
+      Set **Conformations** to `50` and leave **Temperature** at `300` K, then click **Predict**.
+      ![Multi-chain Inputs for 5V8Z, with the duplicate copy removed and the ERp29 D-domain and calmegin P-domain loaded as the reference structure](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/5v8z_multichain_inputs.png)
+      </Step>
+      <Step>
+        Open the finished job from **Jobs**. The results viewer colors each chain separately by default for a complex, so the two domains are easy to tell apart while stepping through conformations.
+        ![Multi-chain Outputs for 5V8Z, stepping through the sampled conformations of the ERp29/calmegin complex](/_static/tutorials/predict/structure-ensemble/structure-ensemble-sampling/5v8z_multichain_outputs.png)
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab value="Python">
+    We can fetch the 5V8Z reference directly from the RCSB using the helper function `Structure.from_pdb_id`. We keep only the resolved residues in chains `A` and `B`. 
+
+    ```python
+    entry = Structure.from_pdb_id("5V8Z")[0]
+    chains = {}
+    for c in ["A", "B"]:
+        protein = entry.get_protein(chain_id=c)
+        chains[c] = protein.at(np.flatnonzero(~protein.get_structure_mask()) + 1)  # only residues with coordinates (at() is 1-indexed)
+    complex_ = Complex(chains)
+
+    complex_sequence = ":".join(p.sequence.decode() for p in complex_.get_proteins().values()) # join the chain sequences with `:`
+    for name, p in complex_.get_proteins().items():
+        print(f"chain {name}: {len(p)} residues")
+    print("MSA seed:", complex_sequence[:40] + "...")
+    ```
+
+    Expected output:
+
+    ```text
+    chain A: 97 residues
+    chain B: 27 residues
+    MSA seed: SLPVYDALAGEFIRASGVEARQALLKQGQDNLSSVKETQK...
+    ```
+
+    Join the chain sequences with `:` to build the MSA and prompt for the complex. 
+
+    ```python
+    # a paired MSA for a complex is slower to build than for a monomer
+    complex_msa = session.align.create_msa(seed=complex_sequence)
+    print("MSA:", complex_msa.id)
+    complex_msa.wait_until_done(verbose=True)
+
+    complex_prompt = complex_msa.sample_prompt(num_ensemble_prompts=10, random_seed=42)
+    print("prompt:", complex_prompt.id)
+    complex_prompt.wait_until_done(verbose=True)
+    ```
+
+    Sample the chains using Gibbs. 
+
+    ```python
+    complex_job = gibbs_model.sample(
+        [gibbs_model.Input(reference_structure=complex_, prompt=complex_prompt)],
+        num_samples=50,
+    )
+    print("ensemble:", complex_job.id)
+
+    complex_ens = complex_job.wait(verbose=True)[0]
+    print(f"{len(complex_ens)} conformations")
+    for name, chain in complex_ens[0].get_proteins().items():
+        print(f"  chain {name}: {len(chain)} residues")
+    ```
+
+    Visualize the ensemble with chain-specific colors, reusing `show_ensemble` from the `Structure viewer` section. 
+
+    ```python
+    show_ensemble(complex_ens, complex_, colors=CHAIN_COLORS)
+    ```
+
+    Plot flexibility separately for each chain, reusing `plot_rmsf` from the `RMSF section`. 
+
+    ```python
+    plot_rmsf(
+        complex_ens, "ERp29 D-domain (A) + calmegin P-domain (B): flexibility across 50 conformations"
+    )
+    ```
+
+    We can export the multimeric ensemble in the same way as the monomer:
+
+    ```python
+    (OUT_DIR / "5V8Z_AB_ensemble.pdb").write_text(complex_ens.to_string(format="pdb"))
+    ```
+  </Tab>
+</Tabs>
+
+## Next steps
+
+Congratulations on completing this tutorial! We sampled an ensemble of a monomer and of a two-chain complex, and compared 
+Gibbs against the BioEmu2 benchmark with RMSD, RMSF, UMAP and Ramachandran analyses. 
+
+In the next Gibbs tutorials, we will be sharing more advanced features of Gibbs, including how to use Gibbs with structural 
+constraints, as well as conditioned at different temperatures. 
+
+Which Gibbs feature are you most excited for? Let us know! 

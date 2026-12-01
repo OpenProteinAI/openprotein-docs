@@ -49,6 +49,7 @@ SHARED_CARDS = [
 ENSEMBLE_INPUTS = {
     "AlphaFlow": "AlphaFlowInput",
     "BioEmu": "BioEmuInput",
+    "BioEmu2": "BioEmu2Input",
     "ESMFlow": "ESMFlowInput",
     "Gibbs": "GibbsInput",
 }
@@ -237,7 +238,6 @@ class ModelsByBaseTests(unittest.TestCase):
 
     def test_excluded_ids_are_absent(self):
         text = json.dumps(self.page) + self.rendered
-        self.assertTrue(excluded_fragments(self.curation))
         for excluded in excluded_fragments(self.curation):
             self.assertNotIn(excluded, text)
             self.assertIn(excluded, json.dumps(self.source))

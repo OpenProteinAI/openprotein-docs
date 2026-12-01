@@ -10,26 +10,19 @@ type Align = 'left' | 'center' | 'right';
 const FALLBACK: [number, number] = [1600, 900];
 const RAW = /\.(svg|gif)$/i;
 const BOX: Record<Align, string> = { left: 'me-auto', center: 'mx-auto', right: 'ms-auto' };
-const dims = new Map<string, [number, number]>();
 
 /** Server component so intrinsic size comes from the file header: no width/height props to author. */
 function intrinsic(src: string): [number, number] {
-  const hit = dims.get(src);
-  if (hit) return hit;
-
-  let size = FALLBACK;
   try {
     const fd = fs.openSync(path.join(process.cwd(), 'public', src), 'r');
     const head = Buffer.alloc(4096);
     const read = fs.readSync(fd, head, 0, 4096, 0);
     fs.closeSync(fd);
-    size = measure(head.subarray(0, read)) ?? FALLBACK;
+    return measure(head.subarray(0, read)) ?? FALLBACK;
   } catch {
     // Missing or remote src keeps the fallback ratio; h-auto lets the browser correct it.
+    return FALLBACK;
   }
-
-  dims.set(src, size);
-  return size;
 }
 
 function measure(b: Buffer): [number, number] | null {

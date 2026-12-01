@@ -64,15 +64,19 @@ const EXACT: Record<string, string> = {
   '/tutorials/walkthroughs/Protein_protein_binder_design_with_RFdiffusion': '/tutorials/design/generate/rfdiffusion',
   '/tutorials/walkthroughs/protein_protein_binder_design_with_rfdiffusion_using_the_GUI': '/tutorials/design/generate/rfdiffusion',
   '/tutorials/walkthroughs/aligning-variable': '/how-tos/dataset/align-sequences',
-  '/tutorials/walkthroughs/antibody-engineering': '/tutorials/design/active-learning/antibody-engineering',
+  '/tutorials/walkthroughs/antibody-engineering': '/tutorials/design/optimize/antibody-engineering',
   '/tutorials/walkthroughs/antibody-hit-selection-ngs': '/how-tos/select/antibody-hit-selection-ngs',
   '/tutorials/walkthroughs/enzyme-engineering': '/tutorials/predict/plm/one-shot-variant-library',
-  '/tutorials/walkthroughs/multichain': '/tutorials/design/active-learning/multichain',
+  '/tutorials/walkthroughs/multichain': '/tutorials/design/optimize/multichain',
   '/tutorials/walkthroughs/predicting-fitness': '/tutorials/predict/plm/zero-shot-fitness',
   '/tutorials/walkthroughs/quantitative-decision-making-library-design':
-    '/tutorials/design/active-learning/quantitative-decision-making-library-design',
+    '/tutorials/design/optimize/quantitative-decision-making-library-design',
   // Deleted.
   '/references/resources/publications': '/references',
+  '/tutorials/predict/structure-ensemble/Gibbs_conformer_sampling_tutorial':
+    '/tutorials/predict/structure-ensemble/structure-ensemble-sampling',
+  '/tutorials/predict/structure-ensemble/Gibbs_constrained_sampling_allostery_tutorial':
+    '/tutorials/predict/structure-ensemble/structure-ensemble-sampling',
 };
 
 const MOVED: [from: string, to: string][] = [
@@ -86,6 +90,7 @@ const MOVED: [from: string, to: string][] = [
   ['/references/demo-datasets', '/references/resources/demo-datasets'],
   ['/references/faq', '/references/resources/faq'],
   ['/references/publications', '/references/resources/publications'],
+  ['/tutorials/design/active-learning', '/tutorials/design/optimize'],
 ];
 
 const DELETED: [from: string, to: string][] = [

@@ -16,7 +16,6 @@ import {
 import { baseModelViews, versionDescription, type BaseModelView } from '@/lib/base-models';
 import { MODELS_API_URL, type ModelFamilyDoc } from '@/lib/model-families';
 import { MODELS_DESCRIPTION, MODELS_TITLE, MODELS_URL, versionPageUrl } from '@/lib/models-tree';
-import { isHiddenModel } from '@/lib/hidden-models';
 
 /** How often the server build refetches the catalogue; the static export keeps its build-time copy. */
 const REVALIDATE_SECONDS = 3600;
@@ -59,9 +58,7 @@ export async function getSystemModels(): Promise<ModelMetadata[] | null> {
     if (!response.ok) return null;
 
     const models = (await response.json()) as ModelMetadata[];
-    return Array.isArray(models)
-      ? models.filter((model) => model.is_system && !isHiddenModel(model)).map(withMethodHtml)
-      : null;
+    return Array.isArray(models) ? models.filter((model) => model.is_system).map(withMethodHtml) : null;
   } catch {
     return null;
   }

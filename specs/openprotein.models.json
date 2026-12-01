@@ -38,7 +38,7 @@
    "source": {
     "file": "openprotein/models/models.py",
     "line": 80,
-    "end": 466
+    "end": 471
    },
    "members": [
     {
@@ -1518,9 +1518,9 @@
      ]
     },
     {
-     "name": "alphaflow_md_base_v1",
+     "name": "bioemu2",
      "kind": "property",
-     "doc": "``alphaflow-md-base-v1``.",
+     "doc": "``bioemu2``.",
      "inherited_from": null,
      "inherited_from_ref": null,
      "source": {
@@ -1528,11 +1528,11 @@
       "line": 369,
       "end": 371
      },
-     "annotation": "AlphaFlow",
+     "annotation": "BioEmu2",
      "annotation_parts": [
       {
-       "text": "AlphaFlow",
-       "path": "openprotein.models.AlphaFlow",
+       "text": "BioEmu2",
+       "path": "openprotein.models.BioEmu2",
        "page": "models"
       }
      ],
@@ -1540,12 +1540,12 @@
      "parsed": [
       {
        "kind": "text",
-       "text": "``alphaflow-md-base-v1``."
+       "text": "``bioemu2``."
       }
      ]
     },
     {
-     "name": "alphaflow",
+     "name": "alphaflow_md_base_v1",
      "kind": "property",
      "doc": "``alphaflow-md-base-v1``.",
      "inherited_from": null,
@@ -1572,9 +1572,9 @@
      ]
     },
     {
-     "name": "alphaflow_md_distilled_v1",
+     "name": "alphaflow",
      "kind": "property",
-     "doc": "``alphaflow-md-distilled-v1``.",
+     "doc": "``alphaflow-md-base-v1``.",
      "inherited_from": null,
      "inherited_from_ref": null,
      "source": {
@@ -1594,14 +1594,14 @@
      "parsed": [
       {
        "kind": "text",
-       "text": "``alphaflow-md-distilled-v1``."
+       "text": "``alphaflow-md-base-v1``."
       }
      ]
     },
     {
-     "name": "esmflow_md_base_v1",
+     "name": "alphaflow_md_distilled_v1",
      "kind": "property",
-     "doc": "``esmflow-md-base-v1``.",
+     "doc": "``alphaflow-md-distilled-v1``.",
      "inherited_from": null,
      "inherited_from_ref": null,
      "source": {
@@ -1609,11 +1609,11 @@
       "line": 384,
       "end": 386
      },
-     "annotation": "ESMFlow",
+     "annotation": "AlphaFlow",
      "annotation_parts": [
       {
-       "text": "ESMFlow",
-       "path": "openprotein.models.ESMFlow",
+       "text": "AlphaFlow",
+       "path": "openprotein.models.AlphaFlow",
        "page": "models"
       }
      ],
@@ -1621,12 +1621,12 @@
      "parsed": [
       {
        "kind": "text",
-       "text": "``esmflow-md-base-v1``."
+       "text": "``alphaflow-md-distilled-v1``."
       }
      ]
     },
     {
-     "name": "esmflow",
+     "name": "esmflow_md_base_v1",
      "kind": "property",
      "doc": "``esmflow-md-base-v1``.",
      "inherited_from": null,
@@ -1653,6 +1653,33 @@
      ]
     },
     {
+     "name": "esmflow",
+     "kind": "property",
+     "doc": "``esmflow-md-base-v1``.",
+     "inherited_from": null,
+     "inherited_from_ref": null,
+     "source": {
+      "file": "openprotein/models/models.py",
+      "line": 394,
+      "end": 396
+     },
+     "annotation": "ESMFlow",
+     "annotation_parts": [
+      {
+       "text": "ESMFlow",
+       "path": "openprotein.models.ESMFlow",
+       "page": "models"
+      }
+     ],
+     "value": null,
+     "parsed": [
+      {
+       "kind": "text",
+       "text": "``esmflow-md-base-v1``."
+      }
+     ]
+    },
+    {
      "name": "esmflow_md_distilled_v1",
      "kind": "property",
      "doc": "``esmflow-md-distilled-v1``.",
@@ -1660,8 +1687,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/models/models.py",
-      "line": 394,
-      "end": 396
+      "line": 399,
+      "end": 401
      },
      "annotation": "ESMFlow",
      "annotation_parts": [
@@ -1687,8 +1714,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/models/models.py",
-      "line": 399,
-      "end": 401
+      "line": 404,
+      "end": 406
      },
      "annotation": "Gibbs",
      "annotation_parts": [
@@ -1714,8 +1741,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/models/models.py",
-      "line": 403,
-      "end": 428
+      "line": 408,
+      "end": 433
      },
      "signature": "(verbose=False, *, path=None)",
      "returns": "list[str] | list[ModelMetadata]",
@@ -1789,8 +1816,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/models/models.py",
-      "line": 430,
-      "end": 459
+      "line": 435,
+      "end": 464
      },
      "signature": "(model_id)",
      "returns": "Model",
@@ -4308,6 +4335,505 @@
     }
    ],
    "section": "Boltz-2",
+   "page": "models"
+  },
+  {
+   "name": "BioEmu2",
+   "path": "openprotein.models.BioEmu2",
+   "kind": "class",
+   "signature": "(session, model_id=None, metadata=None)",
+   "bases": [
+    "StructureEnsemblePredictionModel"
+   ],
+   "bases_parts": [
+    [
+     {
+      "text": "StructureEnsemblePredictionModel",
+      "path": "openprotein.models.StructureEnsemblePredictionModel",
+      "page": "models"
+     }
+    ]
+   ],
+   "doc": "BioEmu2 samples protein ensembles from a sequence and, optionally, its MSA.\n\nIts checkpoint is ``bioemu2``.",
+   "parsed": [
+    {
+     "kind": "text",
+     "text": "BioEmu2 samples protein ensembles from a sequence and, optionally, its MSA.\n\nIts checkpoint is ``bioemu2``."
+    },
+    {
+     "kind": "parameters",
+     "items": [
+      {
+       "name": "session",
+       "annotation_fallback": true,
+       "type": "APISession",
+       "type_parts": [
+        {
+         "text": "APISession",
+         "path": "openprotein.APISession",
+         "page": "openprotein"
+        }
+       ],
+       "default": null,
+       "text": null
+      },
+      {
+       "name": "model_id",
+       "annotation_fallback": true,
+       "type": "str | None",
+       "type_parts": [
+        {
+         "text": "str | None"
+        }
+       ],
+       "default": "None",
+       "text": null
+      },
+      {
+       "name": "metadata",
+       "annotation_fallback": true,
+       "type": "ModelMetadata | None",
+       "type_parts": [
+        {
+         "text": "ModelMetadata",
+         "path": "openprotein.models.ModelMetadata",
+         "page": "models"
+        },
+        {
+         "text": " | None"
+        }
+       ],
+       "default": "None",
+       "text": null
+      }
+     ]
+    }
+   ],
+   "module": "openprotein.models.ensemble.bioemu2",
+   "source": {
+    "file": "openprotein/models/ensemble/bioemu2.py",
+    "line": 37,
+    "end": 125
+   },
+   "members": [
+    {
+     "name": "sample",
+     "kind": "method",
+     "doc": "Sample one ensemble per input.\n\nParameters\n----------\ninputs : sequence of BioEmu2Input\n    One entry per ensemble.\nn_samples : int\n    Conformations to sample per input.\nmode : {\"equilibrium\", \"structure\"}\n    ``equilibrium`` samples the approximate equilibrium ensemble;\n    ``structure`` predicts a single folded structure.\nnum_steps : int\n    Denoising steps per sample, at least 2.\nstep_scale : float or None\n    Diffusion step scale. ``None`` uses the mode's default, 1.0 for\n    ``equilibrium`` and 1.5 for ``structure``.\nconstraints : list of dict or None\n    Contacts and bonds in Boltz's shapes, such as\n    ``{\"contact\": {\"token1\": [\"A\", 10], \"token2\": [\"A\", 42]}}``. Each\n    applies to every input, so every input's chain ``A`` must have the\n    residues and atoms it names.\nallow_msa_seed_mismatch : bool\n    Sample a sequence against an MSA whose query has the same length\n    but differs, such as a point mutant against its wild-type MSA.\nrandom_seed : int or None\n    Random seed. ``None`` lets the model pick its own, so every call\n    is a fresh sample.\n\nReturns\n-------\nStructurePredictionFuture\n    One ensemble per input, in input order.\n\nExamples\n--------\nOne protein with its MSA:\n\n>>> bioemu2 = session.models.bioemu2\n>>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=sequence, msa=msa)],\n...     n_samples=10,\n... )\n>>> ensembles = future.get()\n\nSeveral proteins without an MSA:\n\n>>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=s, msa=None) for s in sequences],\n...     n_samples=10,\n... )",
+     "inherited_from": null,
+     "inherited_from_ref": null,
+     "source": {
+      "file": "openprotein/models/ensemble/bioemu2.py",
+      "line": 46,
+      "end": 125
+     },
+     "signature": "(inputs, n_samples=1, mode='equilibrium', num_steps=200, step_scale=None, constraints=None, allow_msa_seed_mismatch=False, random_seed=None)",
+     "returns": "futures.StructurePredictionFuture",
+     "returns_parts": [
+      {
+       "text": "futures."
+      },
+      {
+       "text": "StructurePredictionFuture",
+       "path": "openprotein.jobs.StructurePredictionFuture",
+       "page": "jobs"
+      }
+     ],
+     "parsed": [
+      {
+       "kind": "text",
+       "text": "Sample one ensemble per input."
+      },
+      {
+       "kind": "parameters",
+       "items": [
+        {
+         "name": "inputs",
+         "type": "sequence of BioEmu2Input",
+         "type_parts": [
+          {
+           "text": "sequence of BioEmu2Input"
+          }
+         ],
+         "default": null,
+         "text": "One entry per ensemble."
+        },
+        {
+         "name": "n_samples",
+         "type": "int",
+         "type_parts": [
+          {
+           "text": "int"
+          }
+         ],
+         "default": "1",
+         "text": "Conformations to sample per input."
+        },
+        {
+         "name": "mode",
+         "type": "(equilibrium, structure)",
+         "type_parts": [
+          {
+           "text": "(equilibrium, structure)"
+          }
+         ],
+         "default": "\"equilibrium\"",
+         "text": "``equilibrium`` samples the approximate equilibrium ensemble;\n``structure`` predicts a single folded structure."
+        },
+        {
+         "name": "num_steps",
+         "type": "int",
+         "type_parts": [
+          {
+           "text": "int"
+          }
+         ],
+         "default": "200",
+         "text": "Denoising steps per sample, at least 2."
+        },
+        {
+         "name": "step_scale",
+         "type": "float or None",
+         "type_parts": [
+          {
+           "text": "float or None"
+          }
+         ],
+         "default": "None",
+         "text": "Diffusion step scale. ``None`` uses the mode's default, 1.0 for\n``equilibrium`` and 1.5 for ``structure``."
+        },
+        {
+         "name": "constraints",
+         "type": "list of dict or None",
+         "type_parts": [
+          {
+           "text": "list of dict or None"
+          }
+         ],
+         "default": "None",
+         "text": "Contacts and bonds in Boltz's shapes, such as\n``{\"contact\": {\"token1\": [\"A\", 10], \"token2\": [\"A\", 42]}}``. Each\napplies to every input, so every input's chain ``A`` must have the\nresidues and atoms it names."
+        },
+        {
+         "name": "allow_msa_seed_mismatch",
+         "type": "bool",
+         "type_parts": [
+          {
+           "text": "bool"
+          }
+         ],
+         "default": "False",
+         "text": "Sample a sequence against an MSA whose query has the same length\nbut differs, such as a point mutant against its wild-type MSA."
+        },
+        {
+         "name": "random_seed",
+         "type": "int or None",
+         "type_parts": [
+          {
+           "text": "int or None"
+          }
+         ],
+         "default": "None",
+         "text": "Random seed. ``None`` lets the model pick its own, so every call\nis a fresh sample."
+        }
+       ]
+      },
+      {
+       "kind": "returns",
+       "items": [
+        {
+         "name": null,
+         "type": "StructurePredictionFuture",
+         "type_parts": [
+          {
+           "text": "StructurePredictionFuture"
+          }
+         ],
+         "text": "One ensemble per input, in input order."
+        }
+       ]
+      },
+      {
+       "kind": "examples",
+       "items": [
+        "One protein with its MSA:",
+        ">>> bioemu2 = session.models.bioemu2\n>>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=sequence, msa=msa)],\n...     n_samples=10,\n... )\n>>> ensembles = future.get()",
+        "Several proteins without an MSA:",
+        ">>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=s, msa=None) for s in sequences],\n...     n_samples=10,\n... )"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "metadata",
+     "kind": "property",
+     "doc": "The model card, loaded on first access.",
+     "inherited_from": "openprotein.models.model.Model",
+     "inherited_from_ref": {
+      "path": "openprotein.models.Model",
+      "page": "models"
+     },
+     "source": {
+      "file": "openprotein/models/model.py",
+      "line": 121,
+      "end": 125
+     },
+     "annotation": "ModelMetadata",
+     "annotation_parts": [
+      {
+       "text": "ModelMetadata",
+       "path": "openprotein.models.ModelMetadata",
+       "page": "models"
+      }
+     ],
+     "value": null,
+     "parsed": [
+      {
+       "kind": "text",
+       "text": "The model card, loaded on first access."
+      }
+     ]
+    },
+    {
+     "name": "methods",
+     "kind": "property",
+     "doc": "The method descriptors listed on the model card.",
+     "inherited_from": "openprotein.models.model.Model",
+     "inherited_from_ref": {
+      "path": "openprotein.models.Model",
+      "page": "models"
+     },
+     "source": {
+      "file": "openprotein/models/model.py",
+      "line": 128,
+      "end": 130
+     },
+     "annotation": "list[MethodDescriptor]",
+     "annotation_parts": [
+      {
+       "text": "list["
+      },
+      {
+       "text": "MethodDescriptor",
+       "path": "openprotein.models.MethodDescriptor",
+       "page": "models"
+      },
+      {
+       "text": "]"
+      }
+     ],
+     "value": null,
+     "parsed": [
+      {
+       "kind": "text",
+       "text": "The method descriptors listed on the model card."
+      }
+     ]
+    }
+   ],
+   "section": "BioEmu2",
+   "page": "models"
+  },
+  {
+   "name": "BioEmu2Input",
+   "path": "openprotein.models.BioEmu2Input",
+   "kind": "class",
+   "signature": "(sequence, msa)",
+   "bases": [],
+   "bases_parts": [],
+   "doc": "One BioEmu2 ensemble: a protein chain and, optionally, its MSA.\n\nAttributes\n----------\nsequence : Protein, str or bytes\n    The protein chain to sample.\nmsa : str, MSAFuture, MSA or None\n    An MSA whose query is ``sequence``. ``None`` or\n    ``Protein.single_sequence_mode`` samples from the sequence alone.",
+   "parsed": [
+    {
+     "kind": "text",
+     "text": "One BioEmu2 ensemble: a protein chain and, optionally, its MSA."
+    },
+    {
+     "kind": "attributes",
+     "items": [
+      {
+       "name": "sequence",
+       "type": "(Protein, str or bytes)",
+       "type_parts": [
+        {
+         "text": "("
+        },
+        {
+         "text": "Protein",
+         "path": "openprotein.molecules.Protein",
+         "page": "molecules"
+        },
+        {
+         "text": ", str or bytes)"
+        }
+       ],
+       "default": null,
+       "text": "The protein chain to sample."
+      },
+      {
+       "name": "msa",
+       "type": "(str, MSAFuture, MSA or None)",
+       "type_parts": [
+        {
+         "text": "(str, "
+        },
+        {
+         "text": "MSAFuture",
+         "path": "openprotein.align.MSAFuture",
+         "page": "align"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "text": "MSA",
+         "path": "openprotein.data.MSA",
+         "page": "data"
+        },
+        {
+         "text": " or None)"
+        }
+       ],
+       "default": null,
+       "text": "An MSA whose query is ``sequence``. ``None`` or\n``Protein.single_sequence_mode`` samples from the sequence alone."
+      }
+     ]
+    },
+    {
+     "kind": "parameters",
+     "items": [
+      {
+       "name": "sequence",
+       "annotation_fallback": true,
+       "type": "Protein | str | bytes",
+       "type_parts": [
+        {
+         "text": "Protein",
+         "path": "openprotein.molecules.Protein",
+         "page": "molecules"
+        },
+        {
+         "text": " | str | bytes"
+        }
+       ],
+       "default": null,
+       "text": null
+      },
+      {
+       "name": "msa",
+       "annotation_fallback": true,
+       "type": "str | MSAFuture | MSA | type[Protein.NullMSA] | None",
+       "type_parts": [
+        {
+         "text": "str | "
+        },
+        {
+         "text": "MSAFuture",
+         "path": "openprotein.align.MSAFuture",
+         "page": "align"
+        },
+        {
+         "text": " | "
+        },
+        {
+         "text": "MSA",
+         "path": "openprotein.data.MSA",
+         "page": "data"
+        },
+        {
+         "text": " | type["
+        },
+        {
+         "text": "Protein",
+         "path": "openprotein.molecules.Protein",
+         "page": "molecules"
+        },
+        {
+         "text": ".NullMSA] | None"
+        }
+       ],
+       "default": null,
+       "text": null
+      }
+     ]
+    }
+   ],
+   "module": "openprotein.models.ensemble.bioemu2",
+   "source": {
+    "file": "openprotein/models/ensemble/bioemu2.py",
+    "line": 20,
+    "end": 34
+   },
+   "members": [
+    {
+     "name": "sequence",
+     "kind": "attribute",
+     "doc": "The protein chain to sample.",
+     "inherited_from": null,
+     "inherited_from_ref": null,
+     "source": {
+      "file": "openprotein/models/ensemble/bioemu2.py",
+      "line": 33,
+      "end": 33
+     },
+     "annotation": "Protein | str | bytes",
+     "annotation_parts": [
+      {
+       "text": "Protein",
+       "path": "openprotein.molecules.Protein",
+       "page": "molecules"
+      },
+      {
+       "text": " | str | bytes"
+      }
+     ],
+     "value": null,
+     "parsed": []
+    },
+    {
+     "name": "msa",
+     "kind": "attribute",
+     "doc": "An MSA whose query is ``sequence``. ``None`` or\n``Protein.single_sequence_mode`` samples from the sequence alone.",
+     "inherited_from": null,
+     "inherited_from_ref": null,
+     "source": {
+      "file": "openprotein/models/ensemble/bioemu2.py",
+      "line": 34,
+      "end": 34
+     },
+     "annotation": "str | MSAFuture | MSA | type[Protein.NullMSA] | None",
+     "annotation_parts": [
+      {
+       "text": "str | "
+      },
+      {
+       "text": "MSAFuture",
+       "path": "openprotein.align.MSAFuture",
+       "page": "align"
+      },
+      {
+       "text": " | "
+      },
+      {
+       "text": "MSA",
+       "path": "openprotein.data.MSA",
+       "page": "data"
+      },
+      {
+       "text": " | type["
+      },
+      {
+       "text": "Protein",
+       "path": "openprotein.molecules.Protein",
+       "page": "molecules"
+      },
+      {
+       "text": ".NullMSA] | None"
+      }
+     ],
+     "value": null,
+     "parsed": []
+    }
+   ],
+   "section": "BioEmu2",
    "page": "models"
   },
   {
@@ -27615,12 +28141,12 @@
  ],
  "sdk": {
   "package": "openprotein-python",
-  "version": "0.20.0"
+  "version": "0.20.1"
  },
  "source": {
   "repository": "https://github.com/OpenProteinAI/openprotein-python",
-  "ref": "a2d2b483d039da0e0a1f3f88612c861c45db28c0",
-  "tag": "v0.20.0"
+  "ref": "5cc6cf18d76ab2eb1b002677d90db95d2ac4ad82",
+  "tag": "v0.20.1"
  },
  "generator": "scripts/pyapi + griffe 2.2.0"
 }

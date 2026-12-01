@@ -14,6 +14,9 @@
   "boltz-2": [
     "batch/structures"
   ],
+  "bioemu2": [
+    "batch/structures"
+  ],
   "rfdiffusion": [
     "generate/structures"
   ],

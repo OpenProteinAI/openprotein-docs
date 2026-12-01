@@ -32,7 +32,7 @@ export function Hero() {
           get mutations suggested by our language models
         </Link>
         , and{' '}
-        <Link href="/tutorials/design/active-learning/antibody-engineering" className={LINK}>
+        <Link href="/tutorials/design/optimize/antibody-engineering" className={LINK}>
           train custom models on your data
         </Link>
         , and more – all on our easy-to-use platform.

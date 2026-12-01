@@ -4,7 +4,7 @@ const b = await chromium.launch(
   process.env.PLAYWRIGHT_CHANNEL === 'chromium' ? {} : { channel: 'chrome' },
 );
 const p = await b.newPage({ viewport: { width: 1600, height: 1000 } });
-await p.goto('http://localhost:5002/tutorials/design/active-learning/quantitative-decision-making-library-design', { waitUntil: 'networkidle' });
+await p.goto('http://localhost:5002/tutorials/design/optimize/quantitative-decision-making-library-design', { waitUntil: 'networkidle' });
 // force every lazy image to load
 await p.evaluate(async () => {
   const imgs = [...document.querySelectorAll('article img')];

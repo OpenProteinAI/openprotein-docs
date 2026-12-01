@@ -4,6 +4,6 @@
   "collapsible": false,
   "pages": [
     "generate",
-    "active-learning"
+    "optimize"
   ]
 }

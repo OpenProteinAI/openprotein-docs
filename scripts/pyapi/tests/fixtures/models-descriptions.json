@@ -17,6 +17,12 @@
     "doi": "https://www.doi.org/10.1101/2025.06.14.659707",
     "github": "https://github.com/jwohlwend/boltz"
   },
+  "bioemu2": {
+    "summary": "BioEmu2 is an all-atom diffusion model from Microsoft Research that samples biomolecular structures conditioned on sequence and MSA. It predicts a single folded structure in structure mode, or samples the approximate equilibrium ensemble in equilibrium mode. It predicts no confidence scores. This is the preview checkpoint released October 2026.",
+    "citation_title": null,
+    "doi": null,
+    "github": "https://github.com/microsoft/bioemu2"
+  },
   "rfdiffusion": {
     "summary": "De novo protein backbone generation by diffusion.",
     "citation_title": "De novo design of protein structure and function with RFdiffusion",

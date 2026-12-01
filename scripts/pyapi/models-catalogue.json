@@ -1,8 +1,6 @@
 {
   "intro": "Each section lists the model's checkpoint IDs and Python accessors, with examples for its default checkpoint.",
-  "excludedIds": [
-    "bioemu2"
-  ],
+  "excludedIds": [],
   "models": {
     "PoET-2": {
       "usage": "The `PoET2` class below is the interface for `poet-2`. It supports sequence tasks and fitting downstream models."
@@ -251,6 +249,23 @@
             "job = model.sample(",
             "    [model.Input(sequence=\"MKTAYIAKQRQISFVKSHFSRQ\", msa=msa)],",
             "    num_samples=10,",
+            ")",
+            "ensemble = job.wait()[0]",
+            "print(len(ensemble))  # Number of conformations",
+            "chain = next(iter(ensemble[0].values()))",
+            "print(chain.sequence.decode(), chain.coordinates.shape)"
+          ]
+        }
+      },
+      "BioEmu2": {
+        "setup": [
+          "msa = session.align.create_msa(\"MKTAYIAKQRQISFVKSHFSRQ\")"
+        ],
+        "verbs": {
+          "sample": [
+            "job = model.sample(",
+            "    [model.Input(sequence=\"MKTAYIAKQRQISFVKSHFSRQ\", msa=msa)],",
+            "    n_samples=10,",
             ")",
             "ensemble = job.wait()[0]",
             "print(len(ensemble))  # Number of conformations",

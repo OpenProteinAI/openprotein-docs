@@ -3,27 +3,41 @@ title: "Quickstart"
 description: "This quickstart guide covers how to score single substitutions and generate a library on the platform using either the App or API."
 ---
 
-By the end of this guide, we will have a library of the best 50 single mutants on an antibody heavy chain.
+OpenProtein.AI is a platform for AI-driven protein engineering with protein language models. On the platform, you can generate protein sequences, score them for fitness, predict their 3D structures, and train predictors on your own assay data. All these can be done either through the web application (no code needed) or the python client. 
+This guide gets you started with the platform and the tools available. We will go through a typical first round of in silico design, where we will start from a parental antibody sequence, redesign illustrates a typical first round of in silico design.  
 
 # What this guide covers
 
 - Create a project
+- Redesign the complementarity-determining region (CDRs) of an antibody heavy chain
 - Score single mutations on an antibody heavy chain with PoET-2 Substitution Analysis
 - Export a library of the 50 top-ranked single mutants
 
 # Before starting
 
 - **Platform access.** Sign up for an account [here](https://openprotein.ai/sign-up).
-- If using the Python client, ensure the [OpenProtein.AI SDK installed](#installation)
+- If using the Python client, ensure the [OpenProtein.AI SDK is installed](/installation#python-api-setup).
 
 # Installation
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    No installation required. Simply log in at [app.openprotein.ai](https://app.openprotein.ai) with your account.
+    No installation required. Log in at [app.openprotein.ai](https://app.openprotein.ai) with your account.
   </Tab>
   <Tab value="Python">
-    Follow the steps stated in `session management` of the [API references](/references/python-api/#session-management). 
+    Install the client with pip. It needs Python 3.10 to 3.14.
+
+    ```bash
+    pip install openprotein-python
+    ```
+
+    Or with conda:
+
+    ```bash
+    conda install -c openprotein openprotein-python
+    ```
+
+    For troubleshooting, see [Installation](/installation#verify-your-setup).
   </Tab>
 </Tabs>
 
@@ -39,6 +53,8 @@ By the end of this guide, we will have a library of the best 50 single mutants o
       The new project now appears in the project list.
   </Tab>
   <Tab value="Python">
+    No project needed. Projects organize work in the App; the Python client works directly from your session.
+
     Connect with your OpenProtein.AI account email and password. Replace the placeholders below:
 
     ```py lineNumbers
@@ -50,27 +66,70 @@ By the end of this guide, we will have a library of the best 50 single mutants o
     )
     ```
 
-    To keep credentials out of your code, [set up a configuration file](/references/python-api#session-management).
+    To keep credentials out of your code, [use environment variables or a configuration file](/references/python-api#session-management).
   </Tab>
 </Tabs>
 
+## Redesign 14H's CDRs
+In this section, we will redesign the CDR loops of 14H while keeping its framework fixed. By masking the CDR positions, PoET-2 will infill amino acids at those positions, conditioned on the wild-type VH as [context](/concepts/prompts/context/). This generates sequences that will be the best fit to the homologs found in the context. 
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+1. Open the **Generate** tool from the **Tools** menu on the top right corner of the screen.
+
+2. Choose **PoET-2** as the sequence generator. Keep the number of sequences as the default of **10**. Select **ESMFold** as the structure generator.
+    
+3. In **Step 1: Prompt – Query**, paste the masked heavy chain below. The CDR positions are already masked with the `X` token while the rest is kept with the framework. 
+```
+EVQLVETGGGLVQPGGSLRLSCAASPFELNXXXXXWVRQAPGKGPEWVSXXXXXXXXXXXXXXXXXRFTISRDTSTNTVYLQMNSLRVEDTAVYYCAKXXXXXXXXXWGQGTLVTVSS
+``` 
+3. In **Step 2: Prompt – Context**, paste the wild-type VH below.
+```
+EVQLVETGGGLVQPGGSLRLSCAASPFELNSYGISWVRQAPGKGPEWVSVIYSDGRRTFYGDSVKGRFTISRDTSTNTVYLQMNSLRVEDTAVYYCAKGRAAGTFDSWGQGTLVTVSS
+```
+Keep the sampling options (temperature, top-p, top-k)as the default and select **Run**.
+  </Tab>
+  <Tab value="Python">
+    Mask the CDR positions in the heavy chain, then generate with PoET-2, using the wild-type VH as context. Positions are 1-indexed.
+```
+from openprotein.molecules import Protein
+
+
+seq = "EVQLVETGGGLVQPGGSLRLSCAASPFELNSYGISWVRQAPGKGPEWVSVIYSDGRRTFYGDSVKGRFTISRDTSTNTVYLQMNSLRVEDTAVYYCAKGRAAGTFDSWGQGTLVTVSS"
+
+
+cdr_positions = (
+    list(range(31, 36))     # CDR-H1
+    + list(range(50, 67))   # CDR-H2
+    + list(range(99, 108))  # CDR-H3
+)
+query = Protein(seq).mask_sequence_at(cdr_positions)
+
+
+job = session.embedding.poet2.generate(query=query, prompt=seq.encode(), num_samples=10, random_seed=42)
+designs = job.wait()
+print(designs[0])
+```
+  </Tab>
+</Tabs>
+We have now redesigned the CDRs of the 14H antibody and have an initial library of 10 sequences. 
+
 # Screen single mutations with Substitution Analysis
 
-Substitution Analysis scores every single-point mutation across an input sequence. It gives higher scores to mutations predicted to raise fitness and lower scores to those predicted to lower it. The scores come from a protein language model, which learns the patterns of evolutionary fitness and rates each variant as more or less likely. Higher likelihood generally tracks with desirable properties such as solubility, expressibility, and stability. This quickstart uses PoET-2.
+In some scenarios, keeping the number and type of mutations close to the wild type sequence might be ideal. Substitution Analysis scores every single-point mutation across an input sequence. It gives higher scores to mutations predicted to raise fitness and lower scores to those predicted to lower it. The scores come from a protein language model, which learns the patterns of evolutionary fitness and rates each variant as more or less likely. Higher likelihood generally tracks with desirable properties such as solubility, expressibility, and stability. This quickstart uses PoET-2.
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    - Click Tools in the top-right corner, then select Substitutions under the Predict column.
-    - For “Step 1: Input Sequence”, enter the following input sequence to be scored:
+    1. Click Tools in the top-right corner, then select Substitutions under the Predict column.
+    2. For “Step 1: Input Sequence”, enter the following input sequence to be scored:
 
     ```
     EVQLVETGGGLVQPGGSLRLSCAASPFELNSYGISWVRQAPGKGPEWVSVIYSDGRRTFYGDSVKGRFTISRDTSTNTVYLQMNSLRVEDTAVYYCAKGRAAGTFDSWGQGTLVTVSS
     ```
 
-    - From the models dropdown in the right panel, select PoET-2 as the model to be used.
-    - In **Step 2: Prompt query**, disable the prompt Query using the toggle button.
-    - In **Step 3: Prompt Context**, select the built-in VH system prompt. It is curated for antibody heavy chains using datasets from public databases like Uniprot. Learn more about system prompts [here](/concepts/prompts/system-prompts)
-    - Select **Run**. Jobs run asynchronously on the platform and can take a few minutes to complete depending on your sequence length.
+    3. From the models dropdown in the right panel, select PoET-2 as the model to be used.
+    4. In **Step 2: Prompt query**, disable the prompt Query using the toggle button.
+    5. In **Step 3: Prompt Context**, select the built-in VH system prompt. It is curated for antibody heavy chains using datasets from public databases like Uniprot. Learn more about system prompts [here](/concepts/prompts/system-prompts)
+    6. Select **Run**. Jobs run asynchronously on the platform and can take a few minutes to complete depending on your sequence length.
 
     <Callout type="tip" title="Tip">
       For more accurate fitness scores, build the prompt from a homology search instead. An ensembled homology prompt often scores antibody fitness better than the VH system prompt, though the run takes longer. Choose **Create new prompt**, paste the input sequence, and select **Homology search**.
@@ -107,7 +166,7 @@ Substitution Analysis scores every single-point mutation across an input sequenc
      ...}
     ```
 
-    Each label reads as wild-type residue, position, new residue (`b'E1A'` is E at position 1 to A). The key `b'WT'` holds the wild-type scores. The higher, or less negative, the score, the more favorable the substitution.
+    Each label can be read as wild-type residue, position, new residue (`b'E1A'` is E at position 1 to A). The key `b'WT'` holds the wild-type scores. The higher, or less negative, the score, the more favorable the substitution.
   </Tab>
 </Tabs>
 
@@ -115,9 +174,9 @@ Substitution Analysis scores every single-point mutation across an input sequenc
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    - In the result filters, set **Max Variants** to **50**.
-    - Set **Max Variants per Site** to **2**, to cap how many substitutions come from any one position, which keeps the library diverse.
-    - Select **Export** to download the table. This is your library of the 50 best single mutants.
+    1. In the right side panel under **Filters**, set **Max Variants** to **50**.
+    2. Set **Max Variants per Site** to **2**, to cap how many substitutions come from any one position, which keeps the library diverse.
+    3. Select **Export** to download the table. This is your library of the 50 best single mutants.
   </Tab>
   <Tab value="Python">
     `wait()` returns a plain dict, so rank the variants yourself and write a CSV. This scores each variant by its mean ensemble score minus the wild-type mean, caps substitutions per position, and keeps the top 50.
@@ -144,12 +203,76 @@ Substitution Analysis scores every single-point mutation across an input sequenc
   </Tab>
 </Tabs>
 
+
+## Visualizing 3D structures using structure prediction
+Fold one of the top-50 mutants to see what the best design looks like. View refolding metrics like pLDDT to understand the model’s confidence in the predicted structure.
+
+<Tabs items={['App', 'Python']}>
+  <Tab value="App">
+1. Click **Tools** in the top navigation bar, then select **Structure prediction** under the Predict column.
+2. In the **Model** type section, keep **ESMFold** as the model selected. Other models like Boltz-2 and Protenix-v2 handle complexes and are great to compare structure against.
+3. Copy and paste a sequence from the library of 50 sequences.
+```
+EVQLVETGGGLVQPGGSLRLSCAASPFELNSYGISWVRQAPGKGPEWVSVIYSDGRRTFYGDSVKGRFTISRDTSTNTVYLQMNSLRVEDTAVYYCAKGRAAGTFDSWGQGTLVTVSS
+```
+4. Leave **Number of recycles** as Auto.
+5. Click **Run**.
+6. On the Results tab, the structure is colored by pLDDT. Download .mmCIF saves it.
+
+<Callout type="tip" title="Tip">
+  Right-click on a sequence in any dataset table and select **Fold sequence** to run structure prediction. 
+</Callout>
+
+  </Tab>
+    <Tab value="Python">
+Apply the top-ranked mutation to the parent sequence, then fold the mutant with ESMFold. ESMFold predicts from the single sequence, so you don't need an MSA.
+
+```python
+import numpy as np
+
+def apply_mutation(parent, mutation):
+    """Apply a substitution like 'S31A' (1-indexed) to a parent sequence."""
+    wt, pos, new = mutation[0], int(mutation[1:-1]), mutation[-1]
+    assert parent[pos - 1] == wt, f"Expected {wt} at position {pos}, found {parent[pos - 1]}"
+    return parent[:pos - 1] + new + parent[pos:]
+
+# Build the top-ranked mutant from the exported library
+mutant = apply_mutation(seq, top50.iloc[0]["mutation"])
+
+# Submit the ESMFold job. Leaving num_recycles unset matches Auto in the app.
+future = session.fold.esmfold.fold([mutant])
+future.wait_until_done(verbose=True)
+```
+
+Get the predicted structure and its per-residue pLDDT:
+
+```python
+structure = future.get()[0]              # one Structure per input sequence
+protein = structure[0].get_protein("A")  # a single chain is named A
+
+plddt = protein.plddt                    # one score per residue
+print(f"Mean pLDDT: {np.nanmean(plddt):.1f}")
+
+# Positions where the model is less confident (often CDR loops)
+low = np.where(plddt < 70)[0] + 1
+print("Low-confidence positions:", low.tolist())
+```
+
+Save the structure as mmCIF, the same format as **Download .mmCIF** in the app:
+
+```python
+with open("top_mutant_esmfold.cif", "w") as f:
+    f.write(structure.to_string(format="cif"))
+```
+  </Tab>
+</Tabs>
+
+
 # What we’ve done
 
-We scored every single substitution of an antibody heavy chain with PoET-2, read the results as a heatmap or a scores dict, and exported a library of the 50 best single mutants. No model training or assay data was needed.
+We redesigned the CDRs, scored every single substitution of an antibody heavy chain with PoET-2, read the results as a heatmap, and exported a library of the 50 best single mutants. No model training or assay data was needed.
 
 # Next steps
 
-- **Visualize the top variants.** Run them through [Structure Prediction](/tutorials/predict/structure/structure-predictors).
 - **Train on custom data.** Once assay results are available, build models with [property predictors](/tutorials/learn/training-property-predictors) and a [demo dataset](/references/resources/demo-datasets).
 - **Work a real case end to end** in the [Tutorials](https://docs.openprotein.ai/tutorials/).

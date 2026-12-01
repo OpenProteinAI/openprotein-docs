@@ -1,0 +1,70 @@
+---
+title: "Installation"
+sidebarTitle: "Installation"
+description: "Set up access to OpenProtein.AI through the web app or the Python client."
+---
+
+Welcome to OpenProtein.AI! You can access the platform through the web application (no coding required) or the Python client. Both use the same account.
+
+## Get access
+
+Sign up [here](https://openprotein.ai/sign-up) with your email and a password.
+
+## Web app setup
+
+1. Log in at [app.openprotein.ai](https://app.openprotein.ai) with your account.
+2. From the home page, open the tool that fits your goal.
+
+## Python API setup
+
+**Prerequisites:** Python 3.10 to 3.14, and the email and password you signed up with.
+
+**1. Install the client**
+
+```bash
+pip install openprotein-python
+```
+
+Or with conda:
+
+```bash
+conda install -c openprotein openprotein-python
+```
+
+Source code: [openprotein-python on GitHub](https://github.com/OpenProteinAI/openprotein-python).
+
+**2. Authenticate**
+
+Connect with your OpenProtein.AI account email and password. Replace the placeholders below:
+
+```python
+import openprotein
+
+session = openprotein.connect(
+    username="you@example.com",
+    password="your_password",
+)
+```
+
+To keep credentials out of your code, [use environment variables or a configuration file](/references/python-api#session-management).
+
+## Verify your setup
+
+- **Web app:** you can log in at [app.openprotein.ai](https://app.openprotein.ai) and see the home view with links to the tools.
+- **Python:** `import openprotein` runs without error and `openprotein.connect(...)` returns a session.
+
+If something fails:
+
+- Login fails: check you're using the email and password from sign-up.
+- Install fails: check you're on Python 3.10 to 3.14 and have an up-to-date pip. Report to support@openprotein.ai if unsure.
+
+## Next steps
+
+The session object gives access to every workflow, for example `session.data.Assay.create()` and `session.embedding.poet2.score()`. Starting a task schedules a job with a unique Job ID, so you can check back on long-running tasks later.
+
+| Workflow | Use it for |
+| --- | --- |
+| [PoET](/tutorials/predict/plm/scores) | Sequence prediction or design without your own data |
+| [Property predictors](/tutorials/learn/training-property-predictors) | Training and deploying models on your experimental data |
+| [Structure prediction](/references/python-api/fold) | Structures from ESMFold, AlphaFold2, Boltz, Protenix and RF3 |
+| [Foundation models](/references/python-api/embedding) | Sequence embeddings from protein language models |

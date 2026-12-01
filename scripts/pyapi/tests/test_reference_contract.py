@@ -91,6 +91,7 @@ API_MEMBERS = [
     "alphafold2",
     "bioemu",
     "bioemu_v1_1",
+    "bioemu2",
     "boltz1",
     "boltz1x",
     "boltz2",
@@ -454,9 +455,6 @@ class ReferenceContractTests(unittest.TestCase):
         self.assertNotIn("update", svd)
         self.assertNotIn("search", svd)
         api = self.members("openprotein.models.ModelsAPI")
-        self.assertFalse(
-            any("bioemu2" in name.lower().replace("_", "") for name in api)
-        )
         self.assertIn("bioemu_v1_1", api)
         self.assertNotIn("openprotein.jobs.TaskFuture", self.entries)
         for path in ("openprotein.models.Gibbs", "openprotein.models.GibbsInput"):
@@ -471,6 +469,7 @@ class ReferenceContractTests(unittest.TestCase):
             "esmflow_md_base_v1": "ESMFlow",
             "esmflow_md_distilled_v1": "ESMFlow",
             "gibbs": "Gibbs",
+            "bioemu2": "BioEmu2",
         }.items():
             self.assertEqual(api[name]["annotation"], interface)
             self.assertIn(

@@ -36,9 +36,8 @@ const config = {
         images: { loader: 'custom', loaderFile: './image-loader.js' },
       }
     : {
-        images: {
-          formats: ['image/avif', 'image/webp'],
-        },
+        // As shipped; the optimizer cache goes stale.
+        images: { unoptimized: true },
       }),
 };
 

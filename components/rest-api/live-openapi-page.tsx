@@ -3,7 +3,6 @@
 import { Component, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { OpenAPIPage } from '@/components/api-page';
 import { AUTH } from '@/lib/auth/config';
-import { withoutHiddenModels } from '@/lib/hidden-models';
 import { LIVE_SPEC_PATHS, prepareLiveSpec, type LiveSpecId } from '@/lib/live-openapi';
 import { listOperations } from '@/lib/openapi-endpoints';
 
@@ -49,8 +48,7 @@ export function LiveOpenAPIPage({ specId, fallback }: { specId: LiveSpecId; fall
       })
       .then((document: unknown) => {
         if (cancelled) return;
-        const prepared = prepareLiveSpec(specId, document, LIVE_SERVERS);
-        const spec = prepared && specId === 'models' ? withoutHiddenModels(prepared) : prepared;
+        const spec = prepareLiveSpec(specId, document, LIVE_SERVERS);
         if (!spec) return;
         const operations = listOperations(spec);
         if (!operations.length) return;

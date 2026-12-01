@@ -35,11 +35,11 @@ If you wish to use your own data, ensure that the dataset is formatted as a CSV 
 
 For this walkthrough, we will focus on a single property. Our dataset has complete measurements for all variants, but the OpenProtein.AI platform can also work with datasets where some variants are missing measurements.
 
-To begin, we will create a project in property predictors by selecting **New Project** and naming it project “Antibody optimization 14L”.
+To begin, create a project with the **+** next to **Your projects** and name it “Antibody optimization 14L”.
 
 <Figure src="/_static/walkthroughs/antibody/ab-image2.png" align="center" />
 
-We then upload the 14L dataset by selecting **Upload dataset** and navigating to the CSV file in the file explorer. The platform will automatically generate the data categories, but it’s important to ensure that the OpenProtein.AI platform has captured the correct names and column types. Here, we have the sequence displayed as **Sequence** and the log_kdnm as **Property** as we would have wanted. We should also verify that there are no invalid values found in the dataset or we will need to reformat the CSV file.
+We then upload the 14L dataset with the **+** on **Assays** in the project sidebar, and pick the CSV file with **Choose File**. The platform will automatically generate the data categories, but it’s important to ensure that the OpenProtein.AI platform has captured the correct names and column types. Here, we have the sequence displayed as **Sequence** and the log_kdnm as **Property** as we would have wanted. We should also verify that there are no invalid values found in the dataset or we will need to reformat the CSV file.
 
 <Figure src="/_static/walkthroughs/antibody/ab-image3.png" />
 
@@ -55,7 +55,7 @@ Now that our data is saved in the “Antibody 14L” project, we can visualize i
 
 The UMAP uses dimensionality reduction to represent many dimensions on a 2D plot, allowing us to analyze the diversity of our starting library.
 
-This dataset has > 15 clusters of differing sizes, indicating that we have a fairly diverse training set. This allows us to build more robust models from a potentially smaller dataset. Don’t worry if your own data doesn’t have similar diversity in variants; OpenProtein.AI can still be used to design variant libraries in an iterative fashion. In the absence of diverse data, consider combining your first ML-designed variant library data with your original data and re-running the whole pipeline to generate a better model with OP Models.
+This dataset has > 15 clusters of differing sizes, indicating that we have a fairly diverse training set. This allows us to build more robust models from a potentially smaller dataset. Don’t worry if your own data doesn’t have similar diversity in variants; OpenProtein.AI can still be used to design variant libraries in an iterative fashion. In the absence of diverse data, consider combining your first ML-designed variant library data with your original data and re-running the whole pipeline to generate a better model with property predictors.
 
 <Screencast src="/_static/walkthroughs/antibody/ab-image5.png" />
 
@@ -65,7 +65,7 @@ We can tweak the colors as well as explore the different clusters here to create
 
 Before we can start predicting new antibody variants, we need to train a custom model using our dataset. The custom model allows us to set specific properties of interest, in this case the log Kd measurement, and create a model capable of predicting better binders.
 
-To train the custom model, we first navigate to the dataset we had uploaded and then select **Train Model**. We'll select the property “log_kdnm”, then select **Start training** to initiate the job. Once the job is submitted to the server, the OpenProtein.AI GPUs create a custom model specific to the targeted property. In this example, we are predicting for a better binder against the peptide PDVDLGDISGINAS with OP Models.
+To train the custom model, we first navigate to the dataset we had uploaded and then select **Train Model**. Select the property “log_kdnm” under **Tool settings**, then select **Run** to initiate the job. Once the job is submitted to the server, the OpenProtein.AI GPUs create a custom model specific to the targeted property. In this example, we are predicting for a better binder against the peptide PDVDLGDISGINAS with property predictors.
 
 <Figure src="/_static/walkthroughs/antibody/ab-image6.png" />
 
@@ -73,7 +73,7 @@ After training a model, we can also evaluate the impact of each substitution usi
 
 ### Designing our variant library
 
-We are now ready to design a new variant library. From the **Datasets** component of our project, we’ll select **Create Design**.
+We are now ready to design a new variant library. Once the model has finished training, open **Optimize** from the dataset’s Quick actions.
 
 To demonstrate the power of OpenProtein.AI, we’re going to aim for a low picomolar affinity range by specifying a target affinity that is less than 10 pM. This is a 3-fold improvement over the best binder. Achieving such a low picomolar binder would allow us to better meet the target product profile for most therapeutics. It is possible to set an even lower target, but this might result in variants with a higher number of mutations than is tolerable for the overall antibody structure.
 
