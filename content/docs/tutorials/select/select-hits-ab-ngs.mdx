@@ -1,24 +1,27 @@
 ---
 title: "Select hits from an antibody NGS discovery campaign"
-description: ""
+description: "Upload an antibody NGS library, predict relative affinity with PoET-2, and use Selection to pick a diverse subset of 500 high-affinity candidates to take into the lab."
 ---
 Immunization-based antibody discovery campaigns routinely yield thousands of candidate sequences via next generation sequencing (NGS). However, not all sequences have high affinity, and many sequences are redundant, e.g., they may be nearly identical to one another, or may bind the same epitope. In this tutorial, we will use OpenProtein.AI to select a diverse subset of high affinity antibodies from an antibody NGS discovery campaign. This process, called hit selection, allows us to achieve the same discovery outcome without assaying every sequence, substantially reducing both time and cost.
 
-In this tutorial, we will select hits from the KV7019 NGS dataset ([Baker et al., 2024](https://www.nature.com/articles/s41467-024-52357-8)), which contains sequences from a campaign targeting antimicrobial resistant Acinetobacter baumannii. The dataset contains 2,852 paired antibody sequences, from which we will select a diverse subset of 500 antibodies predicted to have high affinity.
+In this tutorial, we will select hits from the KV7019 NGS dataset ([Baker et al., 2024](https://www.nature.com/articles/s41467-024-52357-8)), which contains sequences from a campaign targeting antimicrobial resistant *Acinetobacter baumannii*. The dataset contains 2,852 paired antibody sequences, from which we will select a diverse subset of 500 antibodies predicted to have high affinity.
 
 Hit selection can be done on OpenProtein.AI in four steps:
 
-1. Upload the NGS dataset as an Assay dataset
-2. Predict the relative affinities of the sequences using PoET-2 Antibody NGS Enrichment
-3. Select sequences using the Selection tool
-4. Export the selected hits as CSV
+1. **Upload** the NGS dataset as an Assay dataset
+2. **Predict** the relative affinities of the sequences using PoET-2 Antibody NGS Enrichment
+3. **Select** sequences using the Selection tool
+4. **Export** the selected hits as CSV
 
 At the end of the tutorial, we will have:
 
 - A CSV file containing the selection of 500 sequences, and their predicted relative affinities.
 
-# Before starting
-- Download the preprocessed KV7019 NGS dataset located here. It is a CSV file with 2,852 paired antibody sequences and three columns:
+## Before starting
+You will need the following.
+
+- **An OpenProtein.AI account**, logged in to [app.openprotein.ai](https://app.openprotein.ai).
+- **The dataset.** Download [KV7019.csv](/_static/data/KV7019.csv). It is a CSV file with 2,852 paired antibody sequences and three columns:
 
    - ID: the identifier assigned to the antibody
 
@@ -26,152 +29,254 @@ At the end of the tutorial, we will have:
 
    - VL: the light chain amino acid sequence of the antibody
 
-- Open a project to upload the dataset into. Learn how to create a project here.
+- **A project to work in.** Create one named `Antibody NGS hit selection`, which is the project used throughout this tutorial. See [Create a new project](/quickstart#create-a-new-project) in the Quickstart guide.
 
-# Step 1: Upload the dataset
-In the left navigation panel of the project, click Upload next to Assay.
+## Step 1: Upload the dataset
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-1.png" />
+<Steps>
+  <Step>
+    ### Open the project
 
-Select the KV7019.csv file and ensure all column types are assigned as follows.
+    Open the `Antibody NGS hit selection` project. In the left navigation panel, select **+** next to **Assays**.
 
-| Column name in the .csv | Column type to be assigned on the platform |
-| --- | --- |
-| ID | Identifier |
-| VH | VH |
-| VL | VL |
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-1.png" alt="The project page for Antibody NGS hit selection, with the plus button next to Assays in the left navigation panel." />
+  </Step>
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-2.png" />
+  <Step>
+    ### Choose the file
 
-  When the upload finishes, the dataset opens under Dataset > Assay > KV7019.
+    Select **Choose File** and pick the `KV7019.csv` file you downloaded.
 
-The dataset opens as a UMAP of the sequences. Use the **View** dropdown at the top left to switch between UMAP, Joint plot, and Table.
+    The dialog fills **Dataset name** with `KV7019` and reports the dataset statistics: 2,852 rows, 2,852 unique, 0 duplicated.
+  </Step>
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-3.png" />
+  <Step>
+    ### Check the column types
 
-# Step 2: Predict relative affinity with PoET-2 Antibody NGS Enrichment
+    Check that each column is assigned the following column type. The app infers the column type from the column name, so for this file all three are already correct; set any that is not with the **Column type** dropdown.
+
+    | Column name in the .csv | Column type to be assigned on the platform |
+    | --- | --- |
+    | ID | Identifier |
+    | VH | VH |
+    | VL | VL |
+
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-2.png" alt="The Upload Dataset dialog, with the KV7019 file loaded and its three columns set to Identifier, VH and VL." />
+  </Step>
+
+  <Step>
+    ### Start the upload
+
+    Select **Upload**.
+
+    When the upload finishes, the dataset opens under **Assays > KV7019**. Its card at the top of the left navigation panel reads 2,852 rows · 2,852 unique · length 181–286.
+
+    Uploading a dataset also starts a UMAP job automatically. Until it finishes, the plot area reads "Please wait for a moment, we'll show the UMAP shortly after the job is done…". The UMAP then appears, colored by CDRH3 length by default. The next step does not need the UMAP, so you can go on while the job runs.
+
+    Use the **View** dropdown at the top left to switch between UMAP, Joint plot and Table.
+
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-3.png" alt="The KV7019 dataset shown as a UMAP, with the View dropdown open on UMAP, Joint plot and Table." />
+  </Step>
+</Steps>
+
+## Step 2: Predict relative affinity
+
 Before selecting sequences, we will first predict the relative affinities of the candidate antibodies by using a model to analyze their sequences. In the next step, we will use these predictions to steer the selection towards sequences with high affinity.
 
-To predict relative affinity, we will use OpenProtein.AI’s PoET-2 Antibody NGS Enrichment model. In the right panel, open the Predictions card and click **New prediction**.
+To predict relative affinity, we will use OpenProtein.AI's PoET-2 Antibody NGS Enrichment model.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-4.png" />
+<Steps>
+  <Step>
+    ### Open the Predict tool
 
-In the **Create Prediction** dialog, select **PoET-2 Antibody NGS Enrichment** as the model.
+    In the right panel, under **Overlay**, select **+ Add** on the **Predictions** card.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-5.png" />
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-4.png" alt="The right panel of the dataset page, with an arrow pointing at the Add button on the Predictions card." />
 
-Leave **Query** empty. Leave **Context** on Auto, which samples sequences from this dataset.
+    The Predict tool opens with its **Tool settings** in the right panel. **PoET-2 Antibody NGS Enrichment** is already chosen as the model, because it is recommended for an antibody dataset with paired VH and VL columns.
+  </Step>
 
-Click **Run**. The dialog shows “Starting PoET-2 scoring” and closes. A banner above the table tracks the job, for example “PoET-2 Antibody NGS Enrichment – Pending”, and the Jobs count goes up by one.
+  <Step>
+    ### Check the prompt settings
 
-# Step 2b: Find the prediction column
-When the prediction finishes, the dataset gains a new column named after the prediction.
+    Leave **Query** empty. Leave **Context** on **Auto**, which samples sequences from this dataset.
+  </Step>
 
-Open the **View** dropdown and choose **Table**.
+  <Step>
+    ### Name the prediction
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-6.png" />
+    The prediction is named `Predict 1` by default. Its name sits at the top of the page, above the tool description, with a pencil beside it.
 
-Scroll right to the new column, **PoET-2 Antibody NGS Enrichment**.
+    Select the pencil and rename the prediction to `Antibody NGS enrichment`.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-7.png" />
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-5.png" alt="The Predict page with an arrow pointing at the pencil beside the prediction name, which is being edited and reads Antibody NGS enrichment." />
+  </Step>
 
-Each row now has a score. Higher values indicate higher predicted relative affinity. Selection uses this score in the next step.
+  <Step>
+    ### Run the prediction
 
-If the column is not shown, view the **Predictions** card and select **PoET-2 Antibody NGS Enrichment** to display the scores.
+    Select **Run**. A banner above the plot tracks the job: "Antibody NGS enrichment – Pending", then "Antibody NGS enrichment – Running", with the percentage complete.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-8.png" />
+    Wait for the job to finish before continuing. Scoring all 2,852 sequences takes about twenty minutes, depending on server load. The browser does not need to stay open; the job keeps running, and its results are waiting in the project when you return.
+  </Step>
 
-# Step 4: Select sequences using the Select tool
+  <Step>
+    ### Open the table
+
+    When the prediction finishes, the dataset gains a new column, headed with the name you gave the prediction.
+
+    Open the **View** dropdown and choose **Table**.
+
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-6.png" alt="The dataset page with the View dropdown open and the finished prediction listed in the Predictions card." />
+  </Step>
+
+  <Step>
+    ### Find the prediction column
+
+    Scroll right to the new column, **Antibody NGS enrichment**, tagged *Likelihood score*.
+
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-7.png" alt="The dataset table scrolled right to the Antibody NGS enrichment column, showing a likelihood score for each row." />
+
+    Each row now has a score. Higher values indicate higher predicted relative affinity. Selection uses this score in the next step.
+
+    If the column is not shown, open the **Predictions** card in the right panel and select **Antibody NGS enrichment** to display the scores.
+
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-8.png" alt="The Predictions card in the right panel with the Antibody NGS enrichment prediction selected." />
+  </Step>
+</Steps>
+
+## Step 3: Select hits
+
 Now use **Selection** to perform hit selection, i.e., select a subset of diverse sequences with high affinity.
 
-In the toolbar, open the **Selection** dropdown and click **New selection**.
+<Steps>
+  <Step>
+    ### Open the Selection tool
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-9.png" />
+    In the right panel, under **Filter**, select **+ Add** on the **Selection** card.
 
-# Choose the sequences to select from
-In antibody discovery campaigns, we often want to avoid selecting some sequences, such as sequences that are likely to have liabilities that reduce developability or manufacturability. Such sequences can be excluded from selection by adding filters. OpenProtein.AI automatically detects certain liabilities such as N-glycosolation and non-canonical cysteines, and allows filtering by these liabilities with a click of a button.
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-9.png" alt="The right panel with an arrow pointing at the Add button on the Selection card." />
+  </Step>
 
-- Under** Sequences to select from**, the applied filters read “All 2,852 sequences”.
-- Click **Exclude sequences with liabilities**. The button notes that 1,092 candidates have N-glycosylation or non-canonical cysteine sites. Once applied, the count reads “1,760 of 2,852 sequences”.
+  <Step>
+    ### Set the number of sequences
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-10.png" />
+    The **Tool settings** panel numbers its sections, and the steps below follow that order.
 
-Set Number of sequences to select to 500. This can be adjusted after the selection runs.
+    Under section 1, **Number of sequences to select**, replace the default with `500`. This can be adjusted after the selection runs, without running it again.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-11.png" />
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-11.png" alt="The Selection tool settings with the number of sequences set to 500, above the unfiltered sequence count of all 2,852 sequences." />
+  </Step>
 
-# Set diversity setting
-In order to select a diverse subset of sequences, we need to define how diversity is measured. This can be a fairly technical topic, but in essence, this means defining a “distance” between sequences, and a “similarity radius”, for which sequences closer than this radius are considered similar. Selecting a diverse subset then roughly amounts to selecting sequences that are further apart than the similarity radius.
+  <Step>
+    ### Choose the sequences to select from
 
-We will define “distance” using the PoET-2 Antibody model.
+    In antibody discovery campaigns, we often want to avoid selecting some sequences, such as sequences that are likely to have liabilities that reduce developability or manufacturability. Such sequences can be excluded from selection by adding filters. OpenProtein.AI automatically detects certain liabilities such as N-glycosylation and non-canonical cysteines, and allows filtering by these liabilities with a click of a button.
 
-Under **Diversity settings**, keep the **Embedding** model on PoET-2 · MEAN. Wait for the **Ready** status to see the distance histogram first.
+    Under section 2, **Sequences to select from**, the applied filters read "All 2,852 sequences".
 
-Keep the recommended **Similarity radius** (0.457, which is the 0.501th percentile in this dataset).
+    Under **Recommended filters**, select **Exclude sequences with liabilities**. The button notes that 1,092 candidates have N-glycosylation or non-canonical cysteine sites.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-12.png" />
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-10.png" alt="The Sequences to select from section, with a box around the Exclude sequences with liabilities button." />
 
-# Weight sequences by the predicted relative affinity
-Under **Sequence weights (optional)**, open **Score** and choose **PoET-2 Antibody NGS Enrichment · Likelihood score**. This is the column created in Step 2.
+    Once applied, the count reads "1,760 of 2,852 sequences".
+  </Step>
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-13.png" />
+  <Step>
+    ### Set the diversity settings
 
-Keep **Weight** at 1.
+    In order to select a diverse subset of sequences, we need to define how diversity is measured. This can be a fairly technical topic, but in essence, this means defining a "distance" between sequences, and a "similarity radius", for which sequences closer than this radius are considered similar. Selecting a diverse subset then roughly amounts to selecting sequences that are further apart than the similarity radius.
 
-Keep **Diversity weight** at 30. Higher values favor diversity over the score.
+    We will define "distance" using the PoET-2 Antibody model.
 
-Check the line below the controls. It reads “Score = 1 × PoET-2 Antibody NGS Enrichment · Likelihood score”.
+    Under section 3, **Diversity settings**, keep the **Embedding** model on PoET-2 · MEAN, and wait for it to read **Ready**. Until then it reads "Embeddings queued", and the similarity radius it shows is provisional.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-14.png" />
+    Once it reads **Ready**, keep the recommended **Similarity radius**. Here it reads 0.347, with a linked **Percentile** of 0.499. If you have changed the value, select **Use recommended** to restore it. The histogram below plots the distances between sequences, with the recommended radius marked on it and the 0.5th–20th percentile band shaded.
 
-Click **Run**. The footer shows “Submitting selection job” and “Updating job metadata”, and a banner above the table shows “Selection 1 – Pending”.
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-12.png" alt="The Diversity settings with the embedding ready, the recommended similarity radius of 0.347, and the histogram of distances between embeddings." />
+  </Step>
 
-# Step 5: View the selection
-When the job finishes, the table will update and show only the selected sequences. In this example, you will see “Showing 500/2852 rows”.
+  <Step>
+    ### Weight sequences by the predicted relative affinity
 
-Scroll right to see three new columns: **Selection Rank**, **Selection Score**, and **Selection Variance Explained**. The table is sorted by Selection Rank, so rank 1 is first.
+    Under section 4, **Sequence weights (optional)**, open **Score** and choose the entry that begins **Antibody NGS enrichment · Likelihood score**. This is the column the prediction created; the name in parentheses after it is the prompt the prediction sampled, which is generated per run.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-15.png" />
+    Keep **Weight** at 1, and **Diversity weight** at 30. Higher values favor diversity over the score.
 
-Additional information about the selection can be viewed and adjusted as follows.
+    The line below the controls reads "Score = 1 × Antibody NGS enrichment · Likelihood score", followed by the prompt name in parentheses.
 
-Open the **Selection** dropdown. **Selection 1** is listed with its settings, including the similarity radius 0.337, diversity weight 30, embedding model, filters and how many sequences remain after filtering (1,760 of 2,852).
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-14.png" alt="The Sequence weights section with the chosen score, Weight 1 and Diversity weight 30, above the resulting score expression." />
+  </Step>
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-16.png" />
+  <Step>
+    ### Run the selection
 
-# Adjust the number of sequences
-In **Number of sequences**, change the number to ‘550’ or drag the marker on the curve. **Variance explained** moves with it, and the table updates as the marker moves. The curve plots the variance explained, a measure of diversity, against the number of sequences in the selection. A variance explained of 0.55 when the number of sequences is 550 means that a selection of 550 sequences covers approximately 55% of the diversity of all the candidate sequences. Remember to change the number of sequences back to ‘500’ after exploring.
+    Select **Run**. The footer shows "Submitting selection job" and "Updating job metadata", and a banner above the table shows "Selection 1 – Pending".
+  </Step>
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-17.png" />
+  <Step>
+    ### View the selection
 
-The curve shows three lines: this selection (diversity weight 30), score only (diversity weight 0), and diversity only (infinite diversity weight).
+    When the job finishes, the table updates and shows only the selected sequences. In this example, you will see "Showing 500/2852 rows".
 
-# Adjust the similarity radius
-Type a ‘0.35’ in **Similarity radius** or drag the marker on the histogram. The **Similarity radius** and **Percentile** fields are linked. A radius of 0.35, for example, is the 0.577th percentile and sits within the 0.5th to 5th percentile band.
+    Scroll right to see three new columns: **Selection Rank**, **Selection Score**, and **Selection Variance Explained**. The selection adds a `SORT BY Selection Rank ASC` rule, so rank 1 is first.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-18.png" />
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-15.png" alt="The table showing the 500 selected sequences with the Selection Rank, Selection Score and Selection Variance Explained columns." />
 
-The change reruns the selection, and the fields are greyed out until it finishes.
+    The right panel records the settings the selection ran with. Under **Selection**, **Selection 1** reads "500 selected · ℓ 0.347 · T 30" — the similarity radius and the diversity weight — above its embedding model and reduction type. Under **Filters**, the applied filters are listed with "500 of 2,852 sequences remain".
 
-Click **Deselect **at the top right of the panel to clear the selection from the table.
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-16.png" alt="The Selection 1 card in the right panel, showing the similarity radius, diversity weight and embedding model." />
+  </Step>
+</Steps>
 
-# Step 6: Export the selection
+## (Optional) Explore the selection settings
+
+The selection responds to its two main settings, and both can be changed without running the selection again. Both change the current selection, so set the values back as each one says before exporting.
+
+Select the gear icon (**Settings**) on the **Selection 1** card to open the **Selection settings** panel.
+
+<Accordions>
+  <Accordion title="Adjust the number of sequences">
+    Under **Library size**, change **Sequences** to `550`, or drag the marker on the curve. **Variance explained** moves with it, to 0.56, and the table updates as the marker moves.
+
+    The curve plots the variance explained, a measure of diversity, against the number of sequences in the selection. A variance explained of 0.56 at 550 sequences means that a selection of 550 sequences covers approximately 56% of the diversity of the candidate sequences.
+
+    The curve shows three lines: this selection (diversity weight 30), score only (diversity weight 0), and diversity only (infinite diversity weight).
+
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-17.png" alt="The Selection settings panel with 550 sequences selected and a variance explained of 0.56." />
+
+    Change **Sequences** back to `500` when you are done.
+  </Accordion>
+
+  <Accordion title="Adjust the similarity radius">
+    Under **Diversity**, type `0.35` in **Similarity radius**, or drag the marker on the histogram. The **Similarity radius** and **Percentile** fields are linked, so the percentile updates to match, here from 0.499 to 0.513.
+
+    <Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-18.png" alt="The Diversity settings with the similarity radius typed as 0.35 and the percentile updated to 0.513." />
+
+    Changing the radius reruns the selection, and the fields are greyed out until it finishes.
+
+    Select **Use recommended** to restore the radius when you are done.
+  </Accordion>
+</Accordions>
+
+## Step 4: Export the selection
+
 Export the selected sequences to use them outside the platform.
 
-Click **Export** and choose **Only filtered rows to CSV**.
+Select **Export**, then choose **Only filtered rows to CSV**.
 
 The CSV holds the rows currently shown in the table, which are the 500 selected sequences.
 
-<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-19.png" />
+<Figure src="/_static/tutorials/select/select-hits-ab-ngs/ngs-19.png" alt="The Export menu open on All rows to CSV and Only filtered rows to CSV." />
 
-# Summary
-In this tutorial, we have selected a diverse subset of 500 antibodies predicted to have high affinity against antimicrobial resistant A. baumannii from a pool of nearly 3,000 candidate antibodies from an antibody NGS discovery campaign. Among these 500 selections, we expect to obtain a diverse set of high affinity antibodies for further development, thereby achieving our antibody discovery goals while only assaying a small fraction of candidate antibodies.
+## Summary
+In this tutorial, we have selected a diverse subset of 500 antibodies predicted to have high affinity against antimicrobial resistant *A. baumannii* from a pool of nearly 3,000 candidate antibodies from an antibody NGS discovery campaign. Among these 500 selections, we expect to obtain a diverse set of high affinity antibodies for further development, thereby achieving our antibody discovery goals while only assaying a small fraction of candidate antibodies.
 
-# Next steps
+## Next steps
 - Test the selected sequences in the lab, then run [Optimize](/how-tos/design/design-a-combinatorial-library/) to generate a second-round library.
 - Run a [structure prediction](/tutorials/predict/structure/structure-predictors/) on the selected sequences to view their 3D structures.
 
-# References
-Baker, S., Krishna, A., Higham, S., Naydenova, P., O’Leary, S., Bartholdson Scott, J., … Reece, S. T. (2024). Exploiting human immune repertoire transgenic mice for protective monoclonal antibodies against antimicrobial resistant Acinetobacter baumannii. Nature Communications, 15(1). [https://doi.org/10.1038/s41467-024-52357-8](https://doi.org/10.1038/s41467-024-52357-8)
+## References
+Baker, S., Krishna, A., Higham, S., Naydenova, P., O'Leary, S., Bartholdson Scott, J., … Reece, S. T. (2024). Exploiting human immune repertoire transgenic mice for protective monoclonal antibodies against antimicrobial resistant *Acinetobacter baumannii*. Nature Communications, 15(1). [https://doi.org/10.1038/s41467-024-52357-8](https://doi.org/10.1038/s41467-024-52357-8)
 
 Zhou, Q., Chomicz, D., Melvin, D., Griffiths, M., Yahiya, S., Reece, S. T., Le Pannerer, M.-M., & Krawczyk, K. (2026). KyDab – a comprehensive database of antibody discovery selection campaigns. bioRxiv. [https://doi.org/10.64898/2026.03.25.713450](https://doi.org/10.64898/2026.03.25.713450)
