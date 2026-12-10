@@ -1,0 +1,6 @@
+{
+  "title": "Select",
+  "defaultOpen": true,
+  "collapsible": false,
+  "pages": ["select-hits-ab-ngs"]
+}
