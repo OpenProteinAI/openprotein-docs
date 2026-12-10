@@ -1,19 +1,21 @@
 ---
 title: Tutorials
-description: Our tutorials guide you through the platform step by step, so you can learn by doing. Toggle between App or Python Client to see the instructions that match how you work.
+description: Our tutorials guide you through the platform step by step, so you can learn by doing. You can toggle the guides between the App or Python Client.
 ---
 
-**Tutorials** focus on individual tools and operations, often through a practical example. They are grouped into three broad functions: *Prepare & Generate*, *Model & Predict*, and *Analyze*. These are not fixed stages—start wherever makes sense for your project.
+**Tutorials** focus on individual tools and operations, often through a practical example. They are grouped into three broad functions: *Prepare & Generate*, *Model & Predict*, and *Analyze*.
 
 For deeper background on the ideas behind the tools, see our **[Concepts](/concepts)** docs.
+
+For more high level cookbooks, see our **[How-tos](/how-tos/)**.
 
 ## Prepare & Generate
 *Prepare sequence, structure, and assay data, or generate new proteins and optimized variants.*
 
 <TutorialGroup>
   <TutorialLinks title="Datasets">
-    - [MSA](/tutorials/datasets/msa/)
-    - [Assay](/tutorials/datasets/assay/)
+    - [Create an MSA](/tutorials/datasets/msa/)
+    - [Upload an assay dataset](/tutorials/datasets/assay/)
   </TutorialLinks>
   
   <TutorialLinks title="Design">
@@ -21,14 +23,14 @@ For deeper background on the ideas behind the tools, see our **[Concepts](/conce
       <TutorialLinks title="Generate">
         - [Protein binders with RFdiffusion](/tutorials/design/generate/rfdiffusion)
         - [Nanobody binders with BoltzGen](/tutorials/design/generate/boltzgen)
-        - [Inverse folding](/tutorials/design/generate/inverse-folding/)
-        - [Novel luciferases by inverse folding](/tutorials/design/generate/PoET-2_inverse_folding/)
+        - [Novel ubiquitin sequences by inverse folding with ProteinMPNN](/tutorials/design/generate/inverse-folding/)
+        - [Novel luciferase sequences by inverse folding with PoET-2](/tutorials/design/generate/PoET-2_inverse_folding/)
       </TutorialLinks>
     </TutorialColumn>
 
     <TutorialColumn>
       <TutorialLinks title="Optimize">
-      - [Bayesian optimization](/tutorials/design/optimize/bayesian-optimization)
+      - [Design a combinatorial variant library using Bayesian optimization](/tutorials/design/optimize/bayesian-optimization)
       - [Optimize monoclonal antibody affinity with assay data](/tutorials/design/optimize/antibody-engineering)
       - [Compare variant libraries by performance and cost](/tutorials/design/optimize/quantitative-decision-making-library-design)
       - [Design variant libraries for multimeric proteins](/tutorials/design/optimize/multichain)
@@ -52,7 +54,7 @@ For deeper background on the ideas behind the tools, see our **[Concepts](/conce
   <TutorialLinks title="Predict">
     <TutorialColumn>
       <TutorialLinks title="Protein Language Models">
-        - [Score sequences](/tutorials/predict/plm/scores/)
+        - [Score sequences for evolutionary fitness](/tutorials/predict/plm/scores/)
         - [Substitution analysis](/tutorials/predict/plm/substitutions/)
         - [Indel analysis](/tutorials/predict/plm/indels/)
         - [Predict chorismate mutase fitness zero-shot (without assay data)](/tutorials/predict/plm/zero-shot-fitness)
@@ -64,20 +66,20 @@ For deeper background on the ideas behind the tools, see our **[Concepts](/conce
 
     <TutorialColumn>
       <TutorialLinks title="Custom User Models">
-        - [Batch analysis](/tutorials/predict/user-models/batch/)
-        - [Score with property predictor](/tutorials/predict/user-models/substitutions-user/)
+        - [Predict a property for multiple sequences with Batch Analysis](/tutorials/predict/user-models/batch/)
+        - [Score single subsitutions with a property predictor](/tutorials/predict/user-models/substitutions-user/)
       </TutorialLinks>
     </TutorialColumn>
 
     <TutorialColumn>
       <TutorialLinks title="Structure Prediction">
-        - [Predict 3D structure](/tutorials/predict/structure/structure-predictors/)
+        - [Predict 3D structure of a protein-DNA complex](/tutorials/predict/structure/structure-predictors/)
       </TutorialLinks>
     </TutorialColumn>
 
     <TutorialColumn>
       <TutorialLinks title="Structure Ensemble Prediction">
-        - [Sample conformational ensembles](/tutorials/predict/structure-ensemble/structure-ensemble-sampling)
+        - [Rapidly sample ensemble conformations with Gibbs and BioEmu2](/tutorials/predict/structure-ensemble/structure-ensemble-sampling)
       </TutorialLinks>
     </TutorialColumn>
   </TutorialLinks>

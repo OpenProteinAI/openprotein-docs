@@ -63,6 +63,8 @@ export function TutorialGroup({ children }: { children: ReactNode }) {
   ).length;
   // No heading or summary, so no narrow first column to hold them.
   const bare = elements.length === columns;
+  // A heading alone centres on the links beside it.
+  const summary = elements.length > columns + 1;
   return (
     <div
       data-tutorial-group
@@ -78,6 +80,7 @@ export function TutorialGroup({ children }: { children: ReactNode }) {
               ? '@2xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]'
               : '@2xl:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_minmax(0,1fr)]',
             '[&>:is(h2,h3)]:text-lg [&>:is(h2,h3)]:font-medium [&>:is(h2,h3)]:text-fd-foreground [&>p]:-mt-3.5 [&>p]:text-fd-muted-foreground @md:[&>:is(h2,h3)]:col-span-2 @md:[&>p]:col-span-2 @2xl:[&>:is(h2,h3)]:col-span-1 @2xl:[&>:is(h2,h3)]:row-start-1 @2xl:[&>p]:col-span-1 @2xl:[&>p]:row-start-2 @2xl:[&>:not(h2,h3,p)]:row-span-2 @2xl:[&>:not(h2,h3,p)]:row-start-1',
+            !summary && '@2xl:[&>:is(h2,h3)]:row-span-2 @2xl:[&>:is(h2,h3)]:self-center',
           ],
         )}
       >

@@ -1,18 +1,14 @@
 ---
 title: "Sample and explore protein conformational ensembles"
-sidebarTitle: Sample conformations
+sidebarTitle: Rapidly sample ensemble conformations with Gibbs and BioEmu2
 description: "Generate and analyze single and multi-chain conformational ensembles using Gibbs and BioEmu2"
 ---
 
-Proteins are not rigid structures. They shift across conformations to carry out biological functions. Gibbs is OpenProtein.AI's newest foundation model for predicting protein conformational ensembles. Gibbs is able 
-to sample ensembles with near-molecular dynamics (MD) accuracy, at $10^6\times$ lower computational cost than traditional MD. Although Gibbs is trained only on single-chain proteins, Gibbs generalizes to 
-multimeric complexes, having learned general rules of protein motion. 
+Proteins are not rigid structures. They shift across conformations to carry out biological functions. Gibbs is OpenProtein.AI's newest foundation model for predicting protein conformational ensembles. Gibbs is able to sample ensembles with near-molecular dynamics (MD) accuracy, at $10^6\times$ lower computational cost than traditional MD. Although Gibbs is trained only on single-chain proteins, Gibbs generalizes to multimeric complexes, having learned general rules of protein motion. 
 
-In this tutorial, we will learn to use Gibbs (and other models, like BioEmu2) to sample and analyze the conformational ensemble of a cystine-dense peptide (CDP). CDPs are small, cysteine-rich miniproteins that 
-have recently emerged as attractive scaffolds for therapeutics due to their ability to drug difficult targets with high affinity and low immunogenicity. We will then learn how to use Gibbs to sample a simple 
-multimeric complex.
+In this tutorial, we will learn to use Gibbs (and other models, like BioEmu2) to sample and analyze the conformational ensemble of a cysteine-dense peptide (CDP). CDPs are small, cysteine-rich miniproteins that have recently emerged as attractive scaffolds for therapeutics due to their ability to drug difficult targets with high affinity and low immunogenicity. We will then learn how to use Gibbs to sample a simple multimeric complex.
 
-## Sample a single-chain protein using Gibbs 
+## Sample a single-chain protein with Gibbs 
 
 ### Inputs
 
@@ -493,7 +489,7 @@ To see how the Gibbs ensemble compares to another ensemble-generation method, le
     bioemu2_model = session.models.bioemu2
     bioemu2_job = bioemu2_model.sample(
         [bioemu2_model.Input(sequence=monomer_sequence, msa=monomer_msa)],
-        n_samples=100,
+        num_samples=100,
     )
     print("ensemble:", bioemu2_job.id)
     raw_bioemu2_ens = bioemu2_job.wait(verbose=True)[0]
@@ -692,4 +688,4 @@ Gibbs against the BioEmu2 benchmark with RMSD, RMSF, UMAP and Ramachandran analy
 In the next Gibbs tutorials, we will be sharing more advanced features of Gibbs, including how to use Gibbs with structural 
 constraints, as well as conditioned at different temperatures. 
 
-Which Gibbs feature are you most excited for? Let us know! 
+Which Gibbs feature are you most excited for? Let us know!
