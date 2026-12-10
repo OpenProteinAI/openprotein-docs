@@ -1,19 +1,18 @@
 ---
 title: 'Score single substitutions with PoET-2'
 sidebarTitle: Substitution analysis
-description: 'In this tutorial you will score the single-substitution variants of one protein sequence with PoET-2, then read the results as a table and a heatmap and narrow them with a filter. Unlike in workflows where you apply a custom trained property predictor model, in this tutorial we will be using PoET-2’s capability to score variants zero-shot from sequence context, so no trained model or experimental dataset is needed. In the zero-shot case, PoET-2 scores sequences for evolutionary likelihood, where higher likelihood corresponds with biologically relevant properties that would have been selected for in the course of evolution, including thermostability, solubility, expressability and more.'
 ---
 
-## **Before starting**
+In this tutorial you will score the single-substitution variants of a protein sequence with PoET-2, explore the results using table and heatmap views, and narrow down the set of variants to an orderable library by applying a filter. Unlike in workflows where you apply a custom trained property predictor model, in this tutorial we will be using PoET-2’s capability to score variants zero-shot from sequence context, so no trained model or experimental dataset is needed. In the zero-shot case, PoET-2 scores sequences for evolutionary likelihood, where higher likelihood corresponds with biologically relevant properties that would have been selected for in the course of evolution, including thermostability, solubility, expressability and more.
 
-- An OpenProtein.AI project.  
+## **Before starting you'll need**
+
+- An OpenProtein.AI project on the platform.
 - The input sequence to analyze. This tutorial uses the TEM-1 wild-type sequence:
 
 ```
 MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLSRVDAGQEQLGRRIHYSQNDLVEYSPVTEKHLTDGMTVRELCSAAITMSDNTAANLLLTTIGGPKELTAFLHNMGDHVTRLDRWEPELNEAIPNDERDTTMPAAMATTLRKLLTGELLTLASRQQLIDWMEADKVAGPLLRSALPAGWFIADKSGAGERGSRGIIAALGPDGKPSRIVVIYTTGSQATMDERNRQIAEIGASLIKHW
 ```
-
-- A prompt for PoET-2 to score against. PoET-2 scores each variant relative to a prompt built from related sequences. 
 
 ## Step 1: Open the Substitution Analysis tool
 
@@ -44,7 +43,7 @@ MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLS
     <Figure src="/_static/tutorials/predict/plm/poet-substitutions/sub-analysis-input.png" />
   </Tab>
   <Tab value="Python">
-    Define the same sequence as a string:
+    Define the TEM-1 sequence as a string:
 
     ```python lineNumbers
     sequence = "MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLSRVDAGQEQLGRRIHYSQNDLVEYSPVTEKHLTDGMTVRELCSAAITMSDNTAANLLLTTIGGPKELTAFLHNMGDHVTRLDRWEPELNEAIPNDERDTTMPAAMATTLRKLLTGELLTLASRQQLIDWMEADKVAGPLLRSALPAGWFIADKSGAGERGSRGIIAALGPDGKPSRIVVIYTTGSQATMDERNRQIAEIGASLIKHW"
@@ -56,19 +55,18 @@ MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLS
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    1. Choose **PoET-2** as the model. It is recommended for most substitution analyses.  
+    1. Choose **PoET-2** as the model.
     2. Disable the **Prompt Query**.  
     3. Set the context in **Prompt Context**. Input the TEM-1wild type sequence. Set the number of prompts to ensemble to 5.  
     4. Leave the sampling method fields at their defaults.
 
     <Figure src="/_static/tutorials/predict/plm/poet-substitutions/homology-search.png" />
 
-    PoET-2 scores each variant in the context of this prompt, with the prompt providing information to PoET-2 about the evolutionary landscape around this protein. For more info, see
-    [prompts]
-    (/concepts/prompts/).
+    PoET-2 scores each variant in the context of this prompt, with the prompt providing information to PoET-2 about the evolutionary landscape around this protein. For more info, see the concepts pages on [queries](/concepts/prompts/query), [context](/concepts/prompts/context), and [system prompts](/concepts/prompts/system-prompts).
+    
   </Tab>
   <Tab value="Python">
-    Build the prompt from the sequence: create an MSA via homology search on the seed, then sample a prompt with 5 ensemble replicates. This matches setting Prompt Context to the wild type with ensemble 5 in the app:
+    Build the prompt from the sequence: create an MSA via homology search on the seed, then sample a prompt with 5 ensemble replicates:
 
     ```python lineNumbers
     msa = session.align.create_msa(sequence.encode())
@@ -88,7 +86,7 @@ MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLS
   <Tab value="App">
     Click **Run**. The job can take a few minutes.
 
-    When it finishes, the results open with a heatmap of scores and, in the Table tab, a table of the highest-scoring variants and sites.
+    When it finishes, the results can be viewed as a heatmap of scores and, in the Table tab, a table of the highest-scoring variants and sites.
   </Tab>
   <Tab value="Python">
     Submit the single site job with the prompt and the sequence, then wait. `single_site` enumerates all single-substitution variants:
@@ -104,7 +102,7 @@ MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLS
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    Open the **Results** tab. Each position in the heatmap represents a possible single-point mutation from the wild type to the amino acid corresponding to the row of the heatmap, and is associated with a  relative log-likelihood score. Hover over a site to see the score. The higher, or less negative, the score, the fitter that variant is compared with the input sequence.
+    Open the **Results** tab. Each position in the heatmap represents a possible single-point mutation from the wild type to the amino acid corresponding to the row of the heatmap, and is associated with a relative log-likelihood score. Hover over a site to see the score. The higher, or less negative, the score, the fitter that variant is compared with the input sequence.
 
     In the heatmap, blue marks improved fitness (a positive score), red marks reduced fitness (a negative score), and a white site indicates a neutral substitution that does not strongly impact fitness.
 
@@ -160,9 +158,9 @@ MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYIELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLS
 
 ## **What we've done**
 
-In this tutorial, we scored every single-substitution variant of TEM-1 with PoET-2, read the scores as a heatmap and tables, and narrowed them with a filter. That is the full single-sequence workflow, with no model training required.
+In this tutorial, we scored every single-substitution variant of TEM-1 with PoET-2, read the scores as a heatmap and tables, and narrowed them with a filter. This is the full single-sequence zero-shot workflow, with no model training required.
 
 ## **Next steps**
 
-- Score higher order mutants with the [Batch Analysis](/tutorials/predict/user-models/batch).  
-- To view the 3D structure of a variant, use the [Structure Prediction](/tutorials/predict/structure/structure-predictors) tool.
+- Score higher order mutants with the [Batch Analysis](/tutorials/predict/user-models/batch) tool.  
+- To view the predicted 3D structure of a variant, use the [Structure Prediction](/tutorials/predict/structure/structure-predictors) tool.

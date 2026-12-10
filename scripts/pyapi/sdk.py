@@ -18,9 +18,9 @@ PACKAGE = "openprotein"
 
 # Source links use the immutable commit; branch records its provenance.
 REPO = "https://github.com/OpenProteinAI/openprotein-python"
-SDK_COMMIT = "5cc6cf18d76ab2eb1b002677d90db95d2ac4ad82"
+SDK_COMMIT = "9be58d8ab6e575aef65f8c19db90db0c20424cc5"
 SDK_BRANCH: str | None = None
-SDK_TAG_OBJECT = "b39b6eccdca9f9f17b1865b0fa0fcd891d1cbf81"
+SDK_TAG_OBJECT = "6a6fb4237d4698eca6c205f1ddb6b559b80756e0"
 
 
 def env(name: str) -> str | None:

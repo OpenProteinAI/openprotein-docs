@@ -1,9 +1,9 @@
 {
  "package": "openprotein-python",
- "version": "0.20.1",
- "commit": "5cc6cf18d76ab2eb1b002677d90db95d2ac4ad82",
- "tag_object": "b39b6eccdca9f9f17b1865b0fa0fcd891d1cbf81",
- "package_sha256": "055ecc74160117172d17e17ad5ecac4716f6eb54700f01097d85ffe8ecb25acc",
+ "version": "0.21.0",
+ "commit": "9be58d8ab6e575aef65f8c19db90db0c20424cc5",
+ "tag_object": "6a6fb4237d4698eca6c205f1ddb6b559b80756e0",
+ "package_sha256": "8acf4974bdb3befc3317a2570dac7d036ffeeb12fdecb20b4c8d49cd0fef7930",
  "note": "sha256 of every SDK file the specs line-link. Verify with `generate.py --verify-pin [--online]`.",
  "files": {
   "openprotein/__init__.py": "645152ba5f95f8592b3260b22a9029f25d0ae54f3b0cee2efc469cab660593eb",
@@ -56,7 +56,7 @@
   "openprotein/models/ensemble/alphaflow.py": "583189a2aa507a0ae0a2df00474369b6ab810f53a22ea9bdc523a1d864955979",
   "openprotein/models/ensemble/base.py": "f728fbb140790ceda2f44937c20f1b3d32e7aae289fed31fc8361b320a336c4f",
   "openprotein/models/ensemble/bioemu.py": "becad3ab806322635409c0f33f4846c33715127e3bfcc7379789905f63cc3486",
-  "openprotein/models/ensemble/bioemu2.py": "9b402b35f0073b590e1178a788a2bdbdbe80176ae0f47e29562b0538e253a382",
+  "openprotein/models/ensemble/bioemu2.py": "a77be94ea51c5a84cb2e048c81287b8043f3271100218d240756dc1242cb81a3",
   "openprotein/models/ensemble/esmflow.py": "ab7889a0c8b269ac78147fac379441930f19f12d6d1142b45e1bd07bf17361cc",
   "openprotein/models/ensemble/gibbs.py": "be809f72323dbbb9cc894274c77bbe45728105a75f3ff31caf31cba99ff68ef1",
   "openprotein/models/estimators.py": "b0f0f2cdb18158fd44011c02d69e4426576dc4337a56843968b1ad345ee251f9",

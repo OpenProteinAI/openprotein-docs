@@ -10481,7 +10481,7 @@
       ],
       "type": "string"
      },
-     "n_samples": {
+     "num_samples": {
       "default": 1,
       "description": "Samples per complex.",
       "maximum": 250,
@@ -10540,7 +10540,7 @@
        }
       ],
       "default": null,
-      "description": "Random seed; null for a random seed."
+      "description": "Seed for every complex, so copies of a complex sample alike; null or omitted gives each complex its own."
      },
      "allow_msa_seed_mismatch": {
       "default": false,

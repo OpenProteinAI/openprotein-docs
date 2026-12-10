@@ -205,7 +205,7 @@ msa = session.align.create_msa("MKTAYIAKQRQISFVKSHFSRQ")
 
 job = model.sample(
     [model.Input(sequence="MKTAYIAKQRQISFVKSHFSRQ", msa=msa)],
-    n_samples=10,
+    num_samples=10,
 )
 ensemble = job.wait()[0]
 print(len(ensemble))  # Number of conformations

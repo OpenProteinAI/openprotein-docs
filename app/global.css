@@ -853,6 +853,20 @@ div:has(> div > [data-accordion-value]) > div + div {
   margin-block-start: 2rem;
 }
 
+/* A closing tutorial group takes the footer's rule as its divider; unlayered to beat `flex-1`. */
+.prose:has(> [data-tutorial-group]:last-child) {
+  flex-grow: 0;
+}
+
+.prose:has(> [data-tutorial-group]:last-child) + .fd-page-footer {
+  margin-block-start: 0;
+}
+
+/* The article's 1rem flex gap supplies the rest of the group's 1.5rem. */
+.prose > [data-tutorial-group]:last-child {
+  padding-block-end: 0.5rem;
+}
+
 /* A lone card takes half the row, on its own side. */
 .fd-page-footer:has(> a:only-child) {
   grid-template-columns: repeat(2, minmax(0, 1fr));

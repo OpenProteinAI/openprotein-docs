@@ -31,7 +31,7 @@ export function Hero() {
         <Link href="/tutorials/predict/plm/one-shot-variant-library" className={LINK}>
           get mutations suggested by our language models
         </Link>
-        , and{' '}
+        , {' '}
         <Link href="/tutorials/design/optimize/antibody-engineering" className={LINK}>
           train custom models on your data
         </Link>

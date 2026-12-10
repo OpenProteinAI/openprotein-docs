@@ -6,7 +6,7 @@ Generated — do not hand-edit. Regenerate with:
 .venv-pyapi/bin/python scripts/pyapi/generate.py --upstream
 ```
 
-Measured against `openprotein-python 0.20.1` (commit `5cc6cf18d76a`). These are reproduced faithfully in the rendered docs, because the docs are not the place to silently correct the SDK — but each is worth filing upstream.
+Measured against `openprotein-python 0.21.0` (commit `9be58d8ab6e5`). These are reproduced faithfully in the rendered docs, because the docs are not the place to silently correct the SDK — but each is worth filing upstream.
 
 ## Return type drifts from the annotation (107)
 

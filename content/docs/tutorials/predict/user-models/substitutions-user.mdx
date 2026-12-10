@@ -1,43 +1,31 @@
 ---
 title: "Score single substitutions on a sequence with a property predictor"
-sidebarTitle: Score with property predictor
-description: "In this tutorial, we will take one protein sequence and score all of its single substitution variants with a custom trained property predictor."
+sidebarTitle: Score single substitutions with a property predictor
+description: "In this tutorial, we will take a protein sequence and score its single substitution variants with a custom property predictor model trained on an assay dataset."
 ---
 
-We’ll look at the results in three ways:
-Prediction scores for each variant
-A table with the predicted mean and standard deviation for the properties you select
-A heatmap showing the effect of each substitution at each position
-Finally, we’ll apply a filter to narrow the list down to the variants you want to keep.
+## Before starting you'll need
 
-**Before starting** 
+- A custom property predictor model trained on an experimental assay dataset. For this tutorial, we will use the model trained in the [tutorial on custom model training](/tutorials/learn/training-property-predictors), which was trained on an antibody dataset from [Makowski et al. 2022](https://doi.org/10.1038/s41467-022-31457-3).
+- A starting protein sequence. In this tutorial we will use the sequence of an engineered variant of the antibody, Emibetuzumab.
 
-A trained property predictor that was fine-tuned on an [experimental dataset](https://docs.google.com/spreadsheets/d/1e9VfxiYPFIq2JpSCEBAS03_SgFaqd69yL5TA48VY8d8/edit?usp=sharing). For this tutorial, we will use an antibody dataset from [Makowski et al. 2022](https://doi.org/10.1038/s41467-022-31457-3). If a model has not been trained yet, follow the model training documentation [link to model training](/tutorials/learn/training-property-predictors).
-One starting protein sequence to enumerate single substitutions and score.
-
-**Step 1: Open the Substitution Analysis tool**
+## Step 1: Open the Substitution Analysis tool
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    Open the substitution analysis tool by clicking on “Substitution Analysis” in the action bar at the bottom, on the Dataset or Model page. 
+    Open the substitution analysis tool by clicking on “Substitution Analysis” in the action bar at the bottom, on the Dataset or Model page.
 
     <Figure src="/_static/tutorials/predict/user-models/user-substitutions/substitution-tool.png" />
+
+    An input box for a sequence should appear, with the analysis type set to Single Analysis. This is the default.
+
   </Tab>
   <Tab value="Python">
-    Define the same sequence as a string, or pull one from the training assay:
-
-    ```python lineNumbers
-    sequence = "QVQLVQSGAEVKKPGASVKVSCKASGYTFTDYYMHWVRQAPGQGLEWMGRVNPNAEATTYNQKFEGRVTMTTDTSTSTAYMELRSLRSDDTAVYYCARSNGLDAWGQGTTVTVSS:DIQMTQSPSSLSASVGDRVTITCSVSSSVSSIYLHWYQQKPGKAPKLLIYSTSNLASGVPSRFSGSGSGTDFTLTISSLQPEDFATYYCQVYSGYPLTFGGGTKVEIK"
-
-    # or take the first sequence from the assay used for training:
-    sequence = assay.get_first().sequence[0]
-    ```
+      This section has no Python equivalent, so move on to the next step.
   </Tab>
 </Tabs>
 
-An input box for a sequence should appear, with the analysis type set to Single Analysis. This is the default.
-
-**Step 2: Enter the sequence**
+## Step 2: Enter the sequence
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
@@ -47,139 +35,130 @@ An input box for a sequence should appear, with the analysis type set to Single 
     QVQLVQSGAEVKKPGASVKVSCKASGYTFTDYYMHWVRQAPGQGLEWMGRVNPNAEATTYNQKFEGRVTMTTDTSTSTAYMELRSLRSDDTAVYYCARSNGLDAWGQGTTVTVSS:DIQMTQSPSSLSASVGDRVTITCSVSSSVSSIYLHWYQQKPGKAPKLLIYSTSNLASGVPSRFSGSGSGTDFTLTISSLQPEDFATYYCQVYSGYPLTFGGGTKVEIK
     ```
 
-    The sequence should appear in the box.
+    The sequence should appear in the box as follows.
 
     <Figure src="/_static/tutorials/predict/user-models/user-substitutions/substitution-input-seq.png" />
   </Tab>
   <Tab value="Python">
-    Define the same sequence as a string, or pull one from the training assay:
+    Define the sequence as the following string:
 
     ```py lineNumbers
     sequence = "QVQLVQSGAEVKKPGASVKVSCKASGYTFTDYYMHWVRQAPGQGLEWMGRVNPNAEATTYNQKFEGRVTMTTDTSTSTAYMELRSLRSDDTAVYYCARSNGLDAWGQGTTVTVSS:DIQMTQSPSSLSASVGDRVTITCSVSSSVSSIYLHWYQQKPGKAPKLLIYSTSNLASGVPSRFSGSGSGTDFTLTISSLQPEDFATYYCQVYSGYPLTFGGGTKVEIK"
-
-    # or take the first sequence from the assay used for training:
-    sequence = assay.get_first().sequence[0]
     ```
   </Tab>
 </Tabs>
 
-**Step 3. Select a model**
+## Step 3. Select a model
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    Select the model, `GP-ant` and `GP-ova`.
-    The chosen model should be marked as selected. The Predict button needs at least one model to work. If no model appears here, follow the model training tutorial [here](/tutorials/learn/training-property-predictors)
-
+    
+    Select the models `GP-ant` and `GP-ova`, which you trained in the previous [model training tutorial](/tutorials/learn/training-property-predictors).
     <Figure src="/_static/tutorials/predict/user-models/user-substitutions/substitution-select-model.png" />
   </Tab>
   <Tab value="Python">
-    Each model you select in the app is a separate predictor handle in Python. Hold the two trained models and run the analysis once per predictor:
+    Set the handles for your previously trained gaussian process models as predictors.
 
     ```py lineNumbers
-    predictors = [gp_ant, gp_ova]   # one handle per trained model
+    predictors = {'gp_ant': gp_ant, 'gp_ova': gp_ova}
     ```
   </Tab>
 </Tabs>
 
-\*\* Step 4. Run the prediction \*\*
+## Step 4. Run the prediction
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    Click **Predict**.
-    When the run finishes, the results should appear in these forms: prediction scores, mean and standard deviation in a table, and a heatmap.
+    Click **Predict**. This job should not take long, although it can take several minutes if the platform has a backlog.
+    
+    When the run finishes, you should see a results window with a heatmap.
   </Tab>
   <Tab value="Python">
-    Submit a single site job for the sequence, then wait. single_site enumerates all single mutants of the sequence for you:
+    Call ```single_site``` on the predictors to submit single-site saturation mutagenesis prediction jobs.
 
     ```py lineNumbers
-    sspredict = predictor.single_site(sequence)
+    prediction_jobs = {}
+    for name, predictor in predictors.items():
+      prediction_jobs[name] = predictor.single_site(sequence).wait()
     ```
 
-    Wait for results. This can take several minutes:
-
-    ```py lineNumbers
-    ssp_results = sspredict.wait(verbose=True)
-    ```
-
-    To run both models, loop over the predictors:
-
-    ```py lineNumbers
-    results = {p: p.single_site(sequence).wait() for p in predictors}
-    ```
+    Wait for results. This job should not take long, although it can take several minutes if the platform has a backlog.
+    
   </Tab>
 </Tabs>
 
-**Step 5: Read the results**
+## Step 5: View and analyze results
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    In the table, each substitution is reported with a predicted mean and standard deviation for the selected property. The standard deviation quantifies the uncertainty of the prediction: a higher value indicates greater uncertainty in the predicted mean.
+    The custom property predictor gaussian process models will produce predictions of the mean and standard deviation for the property that they were trained on, for each sequence substitution variant. The results page displays this in the form of a heatmap.
+    
+    The heatmap shows the parental sequence on the x-axis, the possible mutations on the y-axis. It is colored by the **score**, which is the predicted log-likelihood of achieving your **target**.
 
-    In the heatmap, hover over a point to view the log-likelihood score for that substitution variant. The higher, or less negative, the log-likelihood score, the fitter the variant.
+    Targets can be viewed in the right sidebar. They are the desired values for your properties of interest that you can set. The score is then computed as the log of the probability that the variant will satisfy the targets.
 
-    Each color in the heatmap shows how a mutation to the corresponding residue at that site would affect fitness compared to the input sequence:
+    Try changing the target values, and you will see the colors in the heatmap, and the scores, shift. More blue colors in the heatmap indicate higher scores - higher likelihood of meeting your targets, while more red in the heatmap indicates lower scores. The heatmap coloring will adjust based on the distribution of scores, which change based on your selected targets.
 
-    Blue: improved fitness.
+    Hover over a box in the heatmap to see more information about the mutation, the score, and the actual property means and standard deviations predicted by the custom models.
 
-    Red: reduced fitness.
-
-    A site that is all white: a mutation at that site would not affect fitness.
-    In the panel on the right, find the heatmap view settings and the property targets. 
+    Using the dialog box on the top left, we can also change the view to the table view. In the table, each substitution is reported with the score and predicted mean and standard deviation for the selected property.
+    
   </Tab>
   <Tab value="Python">
-    Results come back as arrays aligned with sspredict.sequences. Index [0] holds the mean and [1] holds the variance; .T[0] selects the first property column. Pair them per variant:
+    The job will return arrays of predicted means and variances, aligned against ```job.sequence```, with means at index [0] and variances at index[1]. 
 
     ```py lineNumbers
     from collections import namedtuple
+    import pandas as pd
 
-    Score = namedtuple("Score", ["sequence", "mean", "var"])
-    [Score(s, mu.item(), var.item())
-     for s, mu, var in zip(sspredict.sequences[:5], ssp_results[0].T[0][:5], ssp_results[1].T[0][:5])]
+    ssm_sequences = prediction_jobs['gp_ant'].sequences.decode()
+    results = []
+
+    results['sequence'] = ssm_sequences
+    for name, job in prediction_jobs.items():
+      results[name + '_mean'] = job[0]
+      results[name + '_var'] = job[1]
+
+    results = pd.DataFrame(results)
     ```
-
-    The mean and variance values above are illustrative, taken from the reference example. Standard deviation is the square root of the variance. Sequences are returned as bytes, so .decode() them for readable labels.
+    
   </Tab>
 </Tabs>
 
-**Step 7: Narrow the list with a filter**
+## Step 6: Narrow the list with filters
 
 <Tabs items={['App', 'Python']}>
   <Tab value="App">
-    The filters cut the results down to the substitutions you care about.
+    To make the library more tractable, we can apply filters to narrow down the results, both based on the characteristics of the variant library, and on individual columns of the table.
 
-    Set Max Variants to 50. 
+    See the Filter section on the right sidebar. The variant library can be filtered by the following options:
 
-    This should filter the number of sequences in the table down to 50. The corresponding sequences will be highlighted in the heatmap.
+    - ```Max variants```: subset total number of variants, sorted by score
+    - ```Max per site```: filter to only the top ```n``` subsitutions per position. Useful for increasing diversity, preventing the entire library from consisting of point mutations at a single site.
+    - ```Max sites```: filter to only the top ```n``` recommended substitution positions. Useful if you want to focus your mutagenesis on only a smaller, more tractable number of specific sites.
+    - ```Limit to sites```: a more fine-grained filter that allows you to restrict results to mutations at specific positions enumerated in the text box.
+
+    Furthermore, you can apply filter operations to columns of the table manually by adding new a new filter.
+
+    In this case, we will simply filter to the top 50 variants. Set ```Max variants``` to 50. You should see in the heatmap, the mutations passing the filter to get highlighted with black boxes. The table will also shrink to showing only 50 rows.
+    
   </Tab>
   <Tab value="Python">
-    Build a table and take the top 50 by predicted mean:
+    To make the library more tractable, we can apply filters to narrow down the results. Since we have the results in a standard pandas dataframe, there are many filters that could be applied, but for this stage we will simply sort by the predicted values for ```gp_ant``` and take the top 50. 
 
     ```py lineNumbers
-    import numpy as np
-    import pandas as pd
 
-    mean = ssp_results[0].T[0]
-    var = ssp_results[1].T[0]
-
-    df = pd.DataFrame({
-      "sequence": [s.decode() for s in sspredict.sequences],
-      "mean": mean,
-      "stdev": np.sqrt(var),
-    })
-
-    top50 = df.sort_values("mean", ascending=False).head(50)
+    top50 = results.sort_values("gp_ant_mean", ascending=False).head(50)
     top50.to_csv("top50_variants.csv", index=False)
     ```
   </Tab>
 </Tabs>
 
-\`
+## What we’ve done
 
-**What we’ve done**
+We scored single substitutions of a parental sequence with a custom trained model, explored the predictions as a table and a heatmap, and narrowed the results with filters.
 
-We scored single substitutions on one sequence with a custom trained model, read the predictions as a table and a heatmap, and narrowed the results with filters.
-
-**Next steps**
+## Next steps
 
 To score higher order mutants, read [our tutorial](/tutorials/predict/user-models/batch) on scoring sequences with a property predictor.
 

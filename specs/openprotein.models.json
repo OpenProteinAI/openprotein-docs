@@ -4412,22 +4412,22 @@
    "module": "openprotein.models.ensemble.bioemu2",
    "source": {
     "file": "openprotein/models/ensemble/bioemu2.py",
-    "line": 37,
-    "end": 125
+    "line": 38,
+    "end": 140
    },
    "members": [
     {
      "name": "sample",
      "kind": "method",
-     "doc": "Sample one ensemble per input.\n\nParameters\n----------\ninputs : sequence of BioEmu2Input\n    One entry per ensemble.\nn_samples : int\n    Conformations to sample per input.\nmode : {\"equilibrium\", \"structure\"}\n    ``equilibrium`` samples the approximate equilibrium ensemble;\n    ``structure`` predicts a single folded structure.\nnum_steps : int\n    Denoising steps per sample, at least 2.\nstep_scale : float or None\n    Diffusion step scale. ``None`` uses the mode's default, 1.0 for\n    ``equilibrium`` and 1.5 for ``structure``.\nconstraints : list of dict or None\n    Contacts and bonds in Boltz's shapes, such as\n    ``{\"contact\": {\"token1\": [\"A\", 10], \"token2\": [\"A\", 42]}}``. Each\n    applies to every input, so every input's chain ``A`` must have the\n    residues and atoms it names.\nallow_msa_seed_mismatch : bool\n    Sample a sequence against an MSA whose query has the same length\n    but differs, such as a point mutant against its wild-type MSA.\nrandom_seed : int or None\n    Random seed. ``None`` lets the model pick its own, so every call\n    is a fresh sample.\n\nReturns\n-------\nStructurePredictionFuture\n    One ensemble per input, in input order.\n\nExamples\n--------\nOne protein with its MSA:\n\n>>> bioemu2 = session.models.bioemu2\n>>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=sequence, msa=msa)],\n...     n_samples=10,\n... )\n>>> ensembles = future.get()\n\nSeveral proteins without an MSA:\n\n>>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=s, msa=None) for s in sequences],\n...     n_samples=10,\n... )",
+     "doc": "Sample one ensemble per input.\n\nParameters\n----------\ninputs : sequence of BioEmu2Input\n    One entry per ensemble.\nnum_samples : int\n    Conformations to sample per input.\nmode : {\"equilibrium\", \"structure\"}\n    ``equilibrium`` samples the approximate equilibrium ensemble;\n    ``structure`` predicts a single folded structure.\nnum_steps : int\n    Denoising steps per sample, at least 2.\nstep_scale : float or None\n    Diffusion step scale. ``None`` uses the mode's default, 1.0 for\n    ``equilibrium`` and 1.5 for ``structure``.\nconstraints : list of dict or None\n    Contacts and bonds in Boltz's shapes, such as\n    ``{\"contact\": {\"token1\": [\"A\", 10], \"token2\": [\"A\", 42]}}``. Each\n    applies to every input, so every input's chain ``A`` must have the\n    residues and atoms it names.\nallow_msa_seed_mismatch : bool\n    Sample a sequence against an MSA whose query has the same length\n    but differs, such as a point mutant against its wild-type MSA.\nrandom_seed : int or None\n    Random seed. ``None`` lets the model pick its own, so every call\n    is a fresh sample.\nn_samples : int or None\n    Conformations to sample per input.\n\n    .. deprecated:: 0.21.0\n        Use ``num_samples``.\n\nReturns\n-------\nStructurePredictionFuture\n    One ensemble per input, in input order.\n\nExamples\n--------\nOne protein with its MSA:\n\n>>> bioemu2 = session.models.bioemu2\n>>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=sequence, msa=msa)],\n...     num_samples=10,\n... )\n>>> ensembles = future.get()\n\nSeveral proteins without an MSA:\n\n>>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=s, msa=None) for s in sequences],\n...     num_samples=10,\n... )",
      "inherited_from": null,
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/models/ensemble/bioemu2.py",
-      "line": 46,
-      "end": 125
+      "line": 47,
+      "end": 140
      },
-     "signature": "(inputs, n_samples=1, mode='equilibrium', num_steps=200, step_scale=None, constraints=None, allow_msa_seed_mismatch=False, random_seed=None)",
+     "signature": "(inputs, num_samples=1, mode='equilibrium', num_steps=200, step_scale=None, constraints=None, allow_msa_seed_mismatch=False, random_seed=None, n_samples=None)",
      "returns": "futures.StructurePredictionFuture",
      "returns_parts": [
       {
@@ -4459,7 +4459,7 @@
          "text": "One entry per ensemble."
         },
         {
-         "name": "n_samples",
+         "name": "num_samples",
          "type": "int",
          "type_parts": [
           {
@@ -4534,6 +4534,17 @@
          ],
          "default": "None",
          "text": "Random seed. ``None`` lets the model pick its own, so every call\nis a fresh sample."
+        },
+        {
+         "name": "n_samples",
+         "type": "int or None",
+         "type_parts": [
+          {
+           "text": "int or None"
+          }
+         ],
+         "default": "None",
+         "text": "Conformations to sample per input.\n\n.. deprecated:: 0.21.0\n    Use ``num_samples``."
         }
        ]
       },
@@ -4556,9 +4567,9 @@
        "kind": "examples",
        "items": [
         "One protein with its MSA:",
-        ">>> bioemu2 = session.models.bioemu2\n>>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=sequence, msa=msa)],\n...     n_samples=10,\n... )\n>>> ensembles = future.get()",
+        ">>> bioemu2 = session.models.bioemu2\n>>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=sequence, msa=msa)],\n...     num_samples=10,\n... )\n>>> ensembles = future.get()",
         "Several proteins without an MSA:",
-        ">>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=s, msa=None) for s in sequences],\n...     n_samples=10,\n... )"
+        ">>> future = bioemu2.sample(\n...     [bioemu2.Input(sequence=s, msa=None) for s in sequences],\n...     num_samples=10,\n... )"
        ]
       }
      ]
@@ -4759,8 +4770,8 @@
    "module": "openprotein.models.ensemble.bioemu2",
    "source": {
     "file": "openprotein/models/ensemble/bioemu2.py",
-    "line": 20,
-    "end": 34
+    "line": 21,
+    "end": 35
    },
    "members": [
     {
@@ -4771,8 +4782,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/models/ensemble/bioemu2.py",
-      "line": 33,
-      "end": 33
+      "line": 34,
+      "end": 34
      },
      "annotation": "Protein | str | bytes",
      "annotation_parts": [
@@ -4796,8 +4807,8 @@
      "inherited_from_ref": null,
      "source": {
       "file": "openprotein/models/ensemble/bioemu2.py",
-      "line": 34,
-      "end": 34
+      "line": 35,
+      "end": 35
      },
      "annotation": "str | MSAFuture | MSA | type[Protein.NullMSA] | None",
      "annotation_parts": [
@@ -28141,12 +28152,12 @@
  ],
  "sdk": {
   "package": "openprotein-python",
-  "version": "0.20.1"
+  "version": "0.21.0"
  },
  "source": {
   "repository": "https://github.com/OpenProteinAI/openprotein-python",
-  "ref": "5cc6cf18d76ab2eb1b002677d90db95d2ac4ad82",
-  "tag": "v0.20.1"
+  "ref": "9be58d8ab6e575aef65f8c19db90db0c20424cc5",
+  "tag": "v0.21.0"
  },
  "generator": "scripts/pyapi + griffe 2.2.0"
 }
