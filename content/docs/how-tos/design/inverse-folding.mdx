@@ -42,7 +42,7 @@ Navigate to the **Generate** tool and select the sequence generator. For PoET-2,
 
 Start from an authenticated session and import the molecular objects used below, then choose the sequence generation model you want to use.
 
-```
+```python
 import openprotein
 
 from openprotein.molecules import Protein, Complex, Structure
@@ -83,20 +83,20 @@ Upload the structure into the query box. This can be done by either loading a CI
 
 Load the chain from a local structure file:
 
-```
+```python
 chain = Protein.from_filepath("structure.cif", chain_id="A")
 ```
 
 Alternatively, retrieve a structure from the PDB, via its PDB_ID, input as a string argument:
 
-```
+```python
 structure = Structure.from_pdb_id(PDB_ID)
 chain = structure[0].get_protein(chain_id="A")
 ```
 
 Inspect the sequence and positions with undefined structure:
 
-```
+```python
 print(chain.formatted(include=("sequence", "structure_mask")))
 ```
 
@@ -106,7 +106,7 @@ Keep `chain` as the unmodified reference for later comparisons.
 
 For a multichain input, load the structure as a `Complex` and retain the required chains. For example, select chains A and B:
 
-```
+```python
 from openprotein.molecules import Structure, Complex
 
 structure = Structure.from_filepath("structure.cif")
@@ -148,7 +148,7 @@ Replace designable sequence positions with X. To mask the entire sequence, use t
 
 Copy the reference before applying masks. To design the entire chain:
 
-```
+```python
 query = chain.copy()
 query.mask_sequence()
 query.mask_structure(side_chain_only=True)
@@ -156,7 +156,7 @@ query.mask_structure(side_chain_only=True)
 
 To design selected positions instead:
 
-```
+```python
 design_positions = [27, 28, 29, 30]  # replace with the intended positions
 
 query = chain.copy()
@@ -169,7 +169,7 @@ query.mask_structure_at(
 
 To preserve selected residue identities and redesign everything else:
 
-```
+```python
 fixed_positions = [10, 25, 48]  # replace with the required fixed positions
 
 query = chain.copy()
@@ -184,7 +184,7 @@ Positions in the `*_at()` methods are 1-indexed positions in the loaded protein,
 
 For a multichain ProteinMPNN input, mask the chain to redesign and retain the others to condition on the interface. For example, if chain B contains the sequence to be redesigned:
 
-```
+```python
 complex = structure[0].copy()
 design_chain = complex.get_protein(chain_id="B").copy()
 
@@ -197,7 +197,7 @@ query = complex
 
 Inspect the final query before submission to verify the alignment of the sequence and structure tracks.
 
-```
+```python
 print(design_chain.formatted(include=("sequence", "structure_mask")))
 ```
 
@@ -223,7 +223,7 @@ Configure the sample count and model-specific sampling settings. Configure refol
 
 Submit the prepared query to ProteinMPNN:
 
-```
+```python
 sequence_job = session.models.proteinmpnn.generate(
     query=query,
     num_samples=10,
@@ -237,7 +237,7 @@ designs = list(sequence_job.get())
 
 Alternatively, generate with PoET-2 and a saved context:
 
-```
+```python
 context = session.prompt.get_prompt("YOUR_CONTEXT_ID")
 
 sequence_job = session.embedding.poet2.generate(
@@ -274,7 +274,7 @@ Select a structure prediction model and template option under **Refolding Settin
 
 For the single-chain workflow, retrieve and deduplicate the sequences:
 
-```
+```python
 sequences = [
     d.sequence.decode() if isinstance(d.sequence, bytes) else d.sequence
     for d in designs
@@ -284,7 +284,7 @@ sequences = list(dict.fromkeys(sequences)) # deduplicate sequences
 
 Create sequence-only inputs and refold with ESMFold2:
 
-```
+```python
 fold_inputs = []
 for sequence in sequences:
     input = Protein(sequence)

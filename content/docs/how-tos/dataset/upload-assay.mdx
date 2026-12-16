@@ -34,7 +34,7 @@ In this how-to guide, we will upload an assay dataset to the platform. An assay 
 <Tab value="Python">
 Format the CSV before upload. The column names decide each column type: name the variant sequence column `sequence` and the identifier column `Name`. Every other column is read as a property. Drop columns you want to leave out. If your sequences are expressed as mutation codes, convert them to full variant sequences. 
 
-```
+```python
 # load and preview the dataset
 import pandas as pd
 
@@ -46,7 +46,7 @@ dataset.head()                                          # preview the first rows
 
 Upload the dataset. Once uploaded, the dataset metadata lists dataset properties `assay_id`, `num_rows`, `measurement_names`, `metadata_names` and `sequence_length`.
 
-```
+```python
 # upload the dataset
 assay = session.data.Assay.create(dataset,              # DataFrame to upload
     "Dataset name",                                     # dataset name
@@ -83,7 +83,7 @@ To see summary values, open **Table Settings**, go to the **Property replicate**
   <Tab value="Python">
 Python requires the naming of columns to follow the convention `PropertyName_1`, `PropertyName_2`, `PropertyName_3`. Rename the replicate columns before upload:
 
-```
+```python
 # group replicates by naming them PropertyName_1, PropertyName_2, ...
 dataset = dataset.rename(columns={
     "activity_rep1": "activity_1",
@@ -120,7 +120,7 @@ EVQLVETGGGLVQPGGSLRLSCAASGFTLNSYGISWVRQAPGKGPEWVSVIYSDGRRTFYGDSVKGRFTISRDTSTNTVY
   <Tab value="Python">
     Once uploaded, you can view the data, reload the dataset by ID, and rename it.
 
-```
+```python
 # inspect the uploaded data
 assay.get_first()                                       # first rows of the uploaded data
 assay.get_slice(0, 100)                                 # a range of rows

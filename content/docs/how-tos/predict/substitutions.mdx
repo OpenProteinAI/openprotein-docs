@@ -32,7 +32,7 @@ In this how-to, we will be referring to language model scores of protein sequenc
   <Tab value="Python">
     Load the PoET model and submit the sequence with the prompt. Once the job is complete, the results are returned as a dictionary keyed by variant, such as `b'M1A'`, with one score per prompt in the ensemble. 
 
-    ```
+    ```python
 # score every substitution poet = session.embedding.get_model("poet") # load PoET 
 sspjob = poet.single_site(prompt=prompt, # submit sequence and prompt 
 sequence="MTEYKLVVVGAGGVGKS...".encode()) ssp_results = sspjob.wait() # wait for job to complete 
@@ -58,7 +58,7 @@ sequence="MTEYKLVVVGAGGVGKS...".encode()) ssp_results = sspjob.wait() # wait for
   <Tab value="Python">
 Average each variant's scores and compare them to the wild type. 
 
-```
+```python
 # score each variant relative to the wild type 
 import numpy as np 
 import pandas as pd 
@@ -69,7 +69,7 @@ for k, v in ssp_results.items() if k != b"WT"], columns=["variant", "site", "sco
 ) 
 ``` 
 Apply the same limits as the app filters, then export the shortlist. 
-```
+```python
 # filter and export the shortlist 
 library = ( 
 scores.sort_values("score", ascending=False) # highest scores first 

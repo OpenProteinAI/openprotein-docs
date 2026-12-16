@@ -15,8 +15,11 @@ description: "Align a set of protein or antibody sequences with Align Sequences,
 Install the OpenProtein.AI  Python client.
 Have your sequences ready as a Python list, a `.fasta` file, or a `.csv` file.
 
-```
+```bash
 pip install openprotein-python
+```
+
+```python
 import openprotein
 
 session = openprotein.connect(username="your_username", password="your_password")
@@ -36,7 +39,7 @@ Align a dataset
 <Tab value="Python">
 - Load the assay dataset by its ID and pull out its sequences.
 - Use the row index as each sequence's name, so you can join the aligned sequences back to your measurements later.
-```
+```python
 assay = session.data.Assay(id="your_assay_id")
 df = assay.get_slice(0, len(assay))
 
@@ -55,7 +58,7 @@ names = [str(i) for i in df.index]
 </Tab>
 <Tab value="Python">
 - Provide your sequences as a list. Names are optional.
-```
+```python
 sequences = [
     "MKTAYIAKQRQISFVKSHFSRQ",
     "MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQ",
@@ -64,14 +67,14 @@ sequences = [
 names = ["seq_1", "seq_2", "seq_3"]
 ```
 Or read them from a file. Parse a `.fasta` file into names and sequences.
-```
+```python
 from openprotein import fasta
 
 with open("sequences.fasta") as f:
     names, sequences = fasta.parse(f.readlines())
 ```
 For a `.csv` file, read it with pandas first.
-```
+```python
 import pandas as pd
 
 df = pd.read_csv("sequences.csv")
@@ -94,12 +97,12 @@ Configure and run the alignment
 </Tab>
 <Tab value="Python">
 - Call the method for your model. Each call returns a job you can wait on. This runs MAFFT with the default Auto strategy.
-```
+```python
 future = session.align.mafft(sequences, names=names)
 print(future.id)  # job ID, also shown on the History page
 ```
 For the Custom strategy, turn off auto and set the offset (ep) and gap opening penalty (op).
-```
+```python
 future = session.align.mafft(
     sequences,
     names=names,
@@ -109,7 +112,7 @@ future = session.align.mafft(
 )
 ```
 - Python jobs don't create an output dataset. To save the result as a dataset in your project, join the aligned sequences back to your measurements and upload the table.
-```
+```python
 import pandas as pd
 
 aligned = pd.DataFrame(future.wait(verbose=True), columns=["name", "sequence"])
@@ -136,7 +139,7 @@ print(aligned_assay.id)
 </Tab>
 <Tab value="Python">
 - Each model has its own method. The Clustal Omega call below passes the web app defaults.
-```
+```python
 from openprotein.align.schemas import AbNumberScheme
 
 # MAFFT
@@ -152,7 +155,7 @@ future = session.align.abnumber(sequences, names=names, scheme=AbNumberScheme.IM
 - AbNumberScheme also has KABAT, CHOTHIA, and AHO.
 - If your antibody sequences include residues outside the variable domain, such as a constant region or a tag, set unnumbered_policy.
 
-```
+```python
 from openprotein.align.schemas import AbNumberScheme, UnnumberedPolicy
 
 future = session.align.abnumber(
@@ -174,7 +177,7 @@ future = session.align.abnumber(
 </Tab>
 <Tab value="Python">
 - Wait for the job and load the alignment into a table.
-```
+```python
 import pandas as pd
 
 aligned = pd.DataFrame(future.wait(verbose=True), columns=["name", "sequence"])
@@ -182,23 +185,23 @@ print(aligned.head())
 ```
 - To find a past job's ID, list your past alignment jobs, as on the History page.
 from openprotein.jobs import JobType
-```
+```python
 for job_type in (JobType.mafft, JobType.clustalo, JobType.abnumber):
     for job in session.jobs.list(job_type=job_type):
         print(job.job_id, job.job_type, job.status, job.created_date)
 ```
 - To reopen a past job, get it by its job ID.
-```
+```python
 future = session.jobs.get("your_job_id")
 aligned = pd.DataFrame(future.get(), columns=["name", "sequence"])
 ```
 - To see the settings you used, as on the Input tab. A finished job doesn't return its input sequences, so keep your own `sequences` and `names`:
-```
+```python
 print(future.job_type)  # e.g. /align/mafft
 print(future.args)      # method settings, such as the numbering scheme
 ```
 - Export the table as `.csv` or `.fasta`.
-```
+```python
 aligned.to_csv("aligned.csv", index=False)
 
 with open("aligned.fasta", "w") as f:
